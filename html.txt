@@ -1,0 +1,381 @@
+<!doctype html>  <html lang="id">  
+<head>  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">  
+<meta name="theme-color" content="#08090b"><title>FrameMark V3.7 — Gallery Polish</title>  
+<style>  
+:root{--bg:#08090b;--panel:#f8f8fa;--ink:#202126;--muted:#8b8d94;--yellow:#ead64b;--glass:rgba(38,40,45,.56)}  
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#050607;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}body{display:grid;place-items:center}  
+button,input,select{font:inherit}button{cursor:pointer}  
+.app{width:min(100vw,440px);height:100dvh;max-height:940px;background:#08090b;position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 50px #0008}  
+.top{height:60px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#090a0c;z-index:2}.brand{font-size:13px;letter-spacing:.16em;font-weight:800}.brand b{color:var(--yellow)}.topright{display:flex;gap:9px}.circle{width:36px;height:36px;border:0;border-radius:50%;background:#ffffff13;color:#fff;font-size:17px}  
+.stage{flex:1;min-height:0;position:relative;background:#17191d;overflow:hidden;display:grid;place-items:center}#video,#photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#photo{display:none}.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#c5c7cb;background:radial-gradient(ellipse at center,#353a40,#111317 75%);gap:8px}.empty strong{font-size:13px;letter-spacing:.12em}.empty span{font-size:11px;color:#999}  
+.grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 33.2%,#fff5 33.33%,transparent 33.5%,transparent 66.5%,#fff5 66.67%,transparent 66.8%),linear-gradient(0deg,transparent 33.2%,#fff5 33.33%,transparent 33.5%,transparent 66.5%,#fff5 66.67%,transparent 66.8%)}  
+.hud{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.1em;text-shadow:0 2px 5px #000}.hud span{background:#08090b88;padding:7px 10px;border-radius:20px;backdrop-filter:blur(12px)}  
+.watermark{position:absolute;left:16px;bottom:20px;display:flex;align-items:flex-end;gap:10px;max-width:calc(100% - 32px);text-shadow:0 2px 8px #000;pointer-events:none}.wm-logo{width:76px;height:58px;object-fit:contain;display:none;filter:drop-shadow(0 2px 3px #0008)}.wm-copy{min-width:0}.wm-title{font-size:clamp(13px,3.5vw,17px);font-weight:850;letter-spacing:.04em;text-transform:uppercase}.wm-time{font-size:clamp(25px,7vw,38px);font-weight:850;line-height:1.05;letter-spacing:-.05em}.wm-time small{font-size:11px;letter-spacing:0}.wm-detail{font-size:11px;font-weight:650;line-height:1.35;max-width:290px;white-space:pre-line}.wm-tag{font-size:10px;border:1px solid #ffffffa0;border-radius:4px;padding:5px 7px;display:none}  
+.zoom-strip{height:58px;flex:none;display:flex;align-items:center;justify-content:center;position:relative;background:#090a0c}.zoom-current{width:58px;height:42px;border:1px solid #ffffff2b;border-radius:24px;background:linear-gradient(145deg,#ffffff25,#ffffff0c);box-shadow:inset 0 1px 1px #ffffff2c,0 3px 12px #0008;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:var(--yellow);display:flex;align-items:center;justify-content:center;gap:3px;font-weight:850;font-size:15px;touch-action:pan-y}.zoom-current small{font-size:9px;color:#ffffff9c}.zoom-help{position:absolute;right:13px;font-size:9px;color:#777b82;letter-spacing:.02em}  
+.dial{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:min(92vw,380px);height:190px;display:none;z-index:4;touch-action:none;filter:drop-shadow(0 8px 20px #0008)}.dial.show{display:block}.dial svg{width:100%;height:100%;overflow:visible}.dial-bg{fill:#08090bdc;stroke:#ffffff35;stroke-width:1.2;backdrop-filter:blur(15px)}.tick{stroke:#ffffff80;stroke-width:1}.tick.major{stroke:#fff;stroke-width:1.7}.dial-label{fill:#fff;font-size:12px;text-anchor:middle}.dial-label.active{fill:var(--yellow);font-weight:800}.dial-current{fill:var(--yellow);font-size:16px;text-anchor:middle;font-weight:800}.dial-hint{fill:#ffffff99;font-size:9px;text-anchor:middle;letter-spacing:1.5px}  
+.controls{flex:none;background:#08090b;padding:10px 18px max(14px,env(safe-area-inset-bottom));z-index:3}.main{height:76px;display:flex;align-items:center;justify-content:space-between}.toolbtn{width:45px;height:45px;border:0;border-radius:50%;background:#ffffff13;color:#fff;font-size:19px}.shutter{width:68px;height:68px;border-radius:50%;background:#fff;border:5px solid #44474c;box-shadow:0 0 0 2px #ffffff20;transition:.15s}.shutter.recording{background:#e34b58;border-color:#6c272d}  
+.bottom{height:55px;display:flex;align-items:center;justify-content:space-between;gap:9px}.thumb{width:40px;height:40px;border-radius:11px;border:1px solid #ffffff30;background:#24272b;color:#fff;overflow:hidden;display:grid;place-items:center}.thumb img{width:100%;height:100%;object-fit:cover}  
+.segment{position:relative;display:flex;align-items:center;padding:4px;border-radius:30px;background:rgba(255,255,255,.09);border:1px solid #ffffff18;backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 1px 1px #ffffff20,0 6px 20px #0006;touch-action:pan-y;user-select:none}  
+.segment-glider{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/2);border-radius:25px;background:linear-gradient(145deg,#ffffff35,#ffffff12);border:1px solid #ffffff35;box-shadow:0 3px 12px #0005,inset 0 1px 0 #ffffff55;backdrop-filter:blur(18px);transition:transform .22s cubic-bezier(.2,.8,.2,1)}  
+.segment button{position:relative;z-index:1;width:68px;height:37px;border:0;background:transparent;color:#c5c6ca;font-size:11px;letter-spacing:.07em;font-weight:650}.segment button.active{color:var(--yellow);text-shadow:0 0 12px #ead64b55}  
+.panel{position:absolute;z-index:8;inset:0;background:#0009;display:none;align-items:flex-end;backdrop-filter:blur(5px)}.panel.open{display:flex}.sheet{width:100%;max-height:88%;overflow:auto;background:#f8f8fa;color:#202126;border-radius:22px 22px 0 0;padding:17px 17px max(20px,env(safe-area-inset-bottom));box-shadow:0 -15px 50px #0004}.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.sheet-head h2{font-size:18px;margin:0}.sheet-head button{border:0;background:#eceef1;border-radius:50%;width:34px;height:34px;font-size:20px;color:#333}.share{background:#eef0f2;border:0;border-radius:8px;padding:8px 12px;color:#555;font-weight:650}  
+.rowitem{display:flex;align-items:center;gap:12px;min-height:55px;border-bottom:1px solid #e8e9ec}.rowitem .grow{flex:1;min-width:0}.rowitem strong{font-size:14px}.rowitem small{display:block;color:#888;font-size:11px;margin-top:3px}.chev{color:#aaa;font-size:22px}.switch{appearance:none;width:39px;height:23px;border-radius:20px;background:#dedfe2;position:relative;flex:none;cursor:pointer;transition:.2s}.switch:before{content:"";position:absolute;width:19px;height:19px;left:2px;top:2px;background:white;border-radius:50%;box-shadow:0 1px 3px #0002;transition:.2s}.switch:checked{background:#35c46b}.switch:checked:before{transform:translateX(16px)}  
+.preview-card{height:235px;border-radius:14px;background:linear-gradient(135deg,#9da2a6,#4d5558);position:relative;overflow:hidden;margin:12px 0 17px;display:flex;align-items:flex-end;padding:15px;color:white}.preview-card:before{content:"";position:absolute;inset:0;background:linear-gradient(130deg,#ffffff18,transparent 50%,#0003)}.preview-watermark{position:relative;display:flex;align-items:flex-end;gap:10px;text-shadow:0 2px 6px #0009}.preview-watermark img{width:80px;height:58px;object-fit:contain;display:none}.preview-watermark .pvtime{font-size:31px;font-weight:850;line-height:1}.preview-watermark .pvdetails{font-size:11px;font-weight:700;white-space:pre-line}  
+.color-row{display:flex;gap:12px;margin:10px 0 18px}.swatch{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #ddd}.swatch.active{outline:2px solid #333;outline-offset:2px}.section-label{font-size:13px;font-weight:800;margin:17px 0 7px}.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.action{border:0;background:transparent;color:#555;display:flex;align-items:center;flex-direction:column;gap:7px;padding:10px 2px;font-size:11px}.action b{font-size:23px;font-weight:400}.field{margin:12px 0}.field label{display:block;color:#777;font-size:10px;font-weight:800;letter-spacing:.08em;margin-bottom:6px}.field input,.field select{width:100%;border:1px solid #dddfe3;background:#fff;border-radius:9px;padding:11px;color:#222;outline:none}.field input:focus{border-color:#2997df}.primary{width:100%;border:0;border-radius:10px;padding:13px;background:#0877ed;color:#fff;font-weight:800;margin-top:10px}.secondary{width:100%;border:1px solid #d9dce0;border-radius:10px;padding:12px;background:#fff;color:#333;font-weight:700;margin-top:8px}.choice{background:#fff;border:1px solid #eceef0;border-radius:12px;padding:15px;display:flex;align-items:center;gap:13px;margin:10px 0;width:100%;text-align:left;color:#333;font-weight:750}.choice span{font-size:21px;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;background:#eaf4ff;color:#1689dc}.note{font-size:11px;color:#888;line-height:1.5}.toast{position:absolute;z-index:12;bottom:150px;left:50%;transform:translateX(-50%);background:#24272c;color:#fff;border:1px solid #ffffff2b;border-radius:22px;padding:10px 14px;font-size:12px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}input[type=file]{display:none}  
+/* Persistent gallery */  
+.gallery-sheet{max-height:92%;}  
+.gallery-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 14px}.gallery-toolbar small{color:#858991;font-size:11px}.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gallery-item{position:relative;aspect-ratio:1;border:0;border-radius:10px;overflow:hidden;background:#dfe2e6;padding:0;color:#fff;text-align:left}.gallery-item img,.gallery-item video{width:100%;height:100%;object-fit:cover;display:block}.gallery-item .media-kind{position:absolute;left:6px;bottom:6px;background:#08090bc9;border-radius:5px;padding:4px 6px;font-size:9px;font-weight:800;letter-spacing:.06em}.gallery-item .media-date{position:absolute;right:5px;top:5px;background:#08090bc9;border-radius:5px;padding:3px 5px;font-size:9px}.gallery-empty{padding:35px 12px;text-align:center;color:#81858d;background:#eef0f3;border-radius:12px;font-size:12px;line-height:1.6}.gallery-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.gallery-actions button{border:1px solid #d9dce0;background:#fff;color:#30343a;border-radius:9px;padding:11px 5px;font-size:11px;font-weight:750}.gallery-actions button.danger{color:#d63d4d}.gallery-detail{font-size:11px;color:#7b8088;margin-top:8px;min-height:16px;line-height:1.5}.gallery-preview{width:100%;max-height:34vh;object-fit:contain;display:block;background:#111;border-radius:12px;margin-top:10px}.gallery-preview[hidden]{display:none}.gallery-storage{font-size:10px;color:#858991;margin:8px 0 2px}.gallery-item:focus-visible{outline:3px solid #d7b92f;outline-offset:2px}.gallery-actions button:disabled{opacity:.4;cursor:not-allowed}  
+@media(min-width:600px){.app{height:min(940px,96dvh);border:1px solid #34373c;border-radius:28px}.panel{border-radius:28px}.sheet{border-radius:22px 22px 0 0}}  /* Full-screen watermark preview editor */
+#wmPanel{inset:0;display:none;align-items:stretch;background:#000;backdrop-filter:none;z-index:10}
+#wmPanel.open{display:flex}
+#wmPanel .sheet{height:100%;max-height:100%;width:100%;padding:0;border-radius:0;background:#f7f7f8;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
+.wm-preview-top{height:58px;flex:none;background:#fff;color:#222;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #eee;z-index:2}
+.wm-preview-top button{border:0;background:transparent;color:#222;font-size:16px;padding:8px}
+.wm-preview-top strong{font-size:17px}
+.wm-preview-top .save-preview{background:#086bea;color:white;border-radius:7px;padding:9px 17px;font-weight:750}
+.wm-live-preview{position:relative;flex:1;min-height:150px;overflow:hidden;background:linear-gradient(135deg,#858b8d,#333b3e 60%,#777)}
+.wm-live-preview video,.wm-live-preview img.preview-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wm-live-preview img.preview-shot{display:none}
+.wm-live-preview:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 55%,#0002);pointer-events:none}
+.wm-preview-watermark{position:absolute;z-index:1;left:15px;bottom:15px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;color:#fff;text-shadow:0 2px 7px #000b;max-width:calc(100% - 30px);pointer-events:auto;touch-action:none;cursor:grab;user-select:none;transform-origin:left top;--wm-accent:#f6c331}
+.wm-preview-watermark.dragging{cursor:grabbing;outline:1px dashed #ffffffaa;outline-offset:7px;border-radius:5px}.wm-preview-watermark img{width:82px;height:auto;max-height:76px;object-fit:contain;object-position:left center;display:none;align-self:flex-start}
+.wm-preview-watermark .preview-copy{min-width:0;color:#fff;display:flex;flex-direction:column;align-items:flex-start}
+.wm-preview-watermark .preview-copy:before{content:'';display:block;width:48px;height:3px;border-radius:3px;background:var(--wm-accent);margin:0 0 5px 1px;box-shadow:0 1px 4px #0006}
+.wm-preview-watermark .preview-brand{font-size:14px;font-weight:900;line-height:1.05}
+.wm-preview-watermark .preview-clock{font-size:clamp(34px,8vw,48px);font-weight:900;letter-spacing:-.055em;line-height:1.04}
+.wm-preview-watermark .preview-clock small{font-size:14px;letter-spacing:0}
+.wm-preview-watermark .preview-meta{font-size:14px;font-weight:750;line-height:1.3;white-space:pre-line;max-width:min(76vw,360px)}
+.wm-editor-tray{flex:none;max-height:48%;overflow:auto;background:#fff;color:#202126;border-radius:17px 17px 0 0;padding:14px 15px max(14px,env(safe-area-inset-bottom));box-shadow:0 -4px 20px #0001}
+.wm-tray-heading{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:850;margin-bottom:12px}
+.wm-tray-heading button{border:0;background:transparent;color:#0877df;font-weight:750}
+.wm-colors{display:flex;gap:14px;margin:0 0 15px}
+.wm-color{width:42px;height:42px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ddd;position:relative}
+.wm-color.active:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:23px;font-weight:900;text-shadow:0 1px 3px #0005}
+.wm-color[data-color="#f6c331"].active:after{color:white}
+.wm-tools-title{font-size:14px;font-weight:850;margin:14px 0 8px}
+.wm-tool-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.wm-tool{border:0;background:transparent;color:#505258;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:11px;font-weight:650}
+.wm-tool .glyph{font-size:25px;line-height:1}
+.wm-tool:active{background:#f1f3f5;border-radius:12px}
+.wm-advanced{display:none;border-top:1px solid #eee;margin-top:7px;padding-top:9px}
+.wm-advanced.open{display:block}
+.wm-advanced .field{margin:8px 0}
+.wm-advanced .field input{padding:7px}
+.wm-editor-tray .rowitem,.wm-editor-tray .section-label,.wm-editor-tray .note{display:none}.wm-editor-tray.expanded .rowitem{display:flex}.wm-editor-tray.expanded .section-label,.wm-editor-tray.expanded .note{display:block}.wm-elements-toggle{width:100%;border:0;background:#f5f6f7;border-radius:10px;padding:11px;margin-top:9px;color:#333;font-weight:750;text-align:left}
+.wm-editor-tray .primary{margin-top:10px}
+@media(max-height:720px){.wm-editor-tray{max-height:53%;padding-top:10px}.wm-tool{min-height:55px}.wm-color{width:36px;height:36px}}
+
+.wm-preview-watermark .preview-cardline{font-size:11px;font-weight:700;line-height:1.25;opacity:.96}.wm-preview-watermark .preview-note{font-size:12px;font-weight:750;line-height:1.3;padding:6px 9px;border-left:3px solid var(--wm-accent);background:#0007;border-radius:0 7px 7px 0;max-width:min(76vw,320px)}
+.wm-advanced .field input[type=range]{padding:0}.wm-advanced .hint{font-size:10px;color:#888;margin-top:4px}
+
+#saveBtn{font-size:22px;font-weight:800}.field select{appearance:auto}
+</style></head>
+
+<body><main class="app">  
+<header class="top"><div class="brand">FRAME<b>MARK</b></div></header>  
+<section class="stage" id="stage">  
+<video id="video" autoplay playsinline muted></video><img id="photo" alt="Foto preview">  
+<div class="empty" id="empty"><strong>◎ &nbsp; CAMERA READY</strong><span>Izinkan kamera atau pilih foto dari album</span></div>  
+<div class="grid" id="grid"></div><div class="hud"><span id="res">LIVE CAMERA</span><span id="clock">--:--</span></div>  
+<div class="watermark" id="watermark"><img class="wm-logo" id="wmLogo"><div class="wm-copy"><div class="wm-title" id="wmTitle">SHOT ON FRAMEMARK</div><div class="wm-time" id="wmTime">09:41 <small>PM WIB</small></div><div class="wm-detail" id="wmDetail">07/12/2026<br>Jakarta, Indonesia</div></div><div class="wm-tag" id="wmTag">FM / 01</div></div>  
+<div class="dial" id="dial"><svg id="dialSvg" viewBox="0 0 380 190"></svg></div>  
+</section>  
+<div class="zoom-strip"><button class="zoom-current" id="zoomCurrent" aria-label="Kontrol zoom"><span id="zoomValue">1×</span><small>⌄</small></button><span class="zoom-help">ketuk untuk preset · tahan & geser untuk zoom</span></div>  
+<section class="controls"><div class="main"><button class="toolbtn" id="albumBtn">▧</button><button class="shutter" id="shutter"></button><button class="toolbtn" id="toolsBtn">⠿</button></div>  
+<div class="bottom"><button class="thumb" id="thumb" aria-label="Buka galeri FrameMark">▧</button><div class="segment" id="segment"><div class="segment-glider" id="glider"></div><button class="active" data-mode="PHOTO">PHOTO</button><button data-mode="VIDEO">VIDEO</button></div><button class="toolbtn" id="saveBtn" aria-label="Simpan hasil">↓</button><button class="toolbtn" id="switchBtn" aria-label="Ganti kamera">⟳</button></div></section>  
+<input type="file" id="albumInput" accept="image/*"><input type="file" id="logoInput" accept="image/*">  
+<canvas id="canvas" hidden></canvas>  
+<div class="panel" id="wmPanel"><div class="sheet">  
+<div class="wm-preview-top">  
+  <button class="closePanel" aria-label="Kembali">‹</button>  
+  <strong>Pratinjau</strong>  
+  <button class="save-preview" id="doneWm">Simpan</button>  
+</div>  
+<div class="wm-live-preview" id="wmLivePreview">  
+  <video id="wmPreviewVideo" autoplay muted playsinline></video>  
+  <img class="preview-shot" id="wmPreviewPhoto" alt="Pratinjau foto">  
+  <div class="wm-preview-watermark" id="wmPreviewWatermark">  
+    <img id="previewLogo" alt="Logo watermark">  
+    <div class="preview-copy">  
+      <div class="preview-brand" id="pvTitle">SHOT ON FRAMEMARK</div>  
+      <div class="preview-clock" id="pvTime">09:41 <small>PM WIB</small></div>  
+      <div class="preview-meta" id="pvDetails">07/12/2026<br>Jakarta, Indonesia</div>  
+      <div class="preview-cardline" id="pvCardLine"></div>  
+      <div class="preview-note" id="pvNote" style="display:none"></div>  
+      <div class="preview-cardline" id="pvTag" style="display:none"></div>  
+    </div>  
+  </div>  
+</div>  
+<div class="wm-editor-tray">  
+  <div class="wm-tray-heading"><span>Warna Merek</span><button id="changeLogoBtn">Ganti Logo</button></div>  
+  <div class="wm-colors">  
+    <button class="wm-color active" data-color="#f6c331" style="background:#f6c331" aria-label="Kuning"></button>  
+    <button class="wm-color" data-color="#f4cbd7" style="background:#f4cbd7" aria-label="Pink muda"></button>  
+    <button class="wm-color" data-color="#ed174c" style="background:#ed174c" aria-label="Merah"></button>  
+    <button class="wm-color" data-color="#0799d5" style="background:#0799d5" aria-label="Biru"></button>  
+  </div>  
+  <div class="wm-tools-title">Pengaturan Logo</div>  
+  <div class="wm-tool-grid">  
+    <button class="wm-tool" data-edit="position"><span class="glyph">▢</span>Posisi</button>  
+    <button class="wm-tool" data-edit="size"><span class="glyph">⤢</span>Ukuran</button>  
+    <button class="wm-tool" data-edit="opacity"><span class="glyph">◉</span>Transparansi</button>  
+    <button class="wm-tool" data-edit="crop"><span class="glyph">✂</span>Pangkas</button>  
+    <button class="wm-tool" data-edit="stroke"><span class="glyph">logo</span>Goresan</button>  
+    <button class="wm-tool" data-edit="round"><span class="glyph">▣</span>Sudut Bulat</button>  
+    <button class="wm-tool" data-edit="remove"><span class="glyph">✧</span>Hapus latar</button>  
+    <button class="wm-tool" data-edit="text"><span class="glyph">T</span>Teks</button>  
+  </div>  
+  <div class="wm-advanced" id="wmAdvanced">  
+    <div class="field" id="wmSizeField"><label>UKURAN LOGO</label><input type="range" id="logoSize" min="40" max="150" value="76"></div>  
+    <div class="field" id="wmOpacityField"><label>TRANSPARANSI LOGO</label><input type="range" id="logoOpacity" min="20" max="100" value="100"></div>  
+    <div class="field" id="wmPositionField"><label>POSISI WATERMARK</label><select id="wmPosition"><option value="left">Kiri bawah</option><option value="right">Kanan bawah</option><option value="top">Kiri atas</option></select></div>  
+    <div class="field" id="wmTextField"><label>TEKS WATERMARK</label><input id="captionInput" placeholder="Tulis catatan..."></div>  
+    <div class="field"><label>TAG / LABEL</label><input id="tagTextInput" maxlength="32" value="FM / VERIFIED" placeholder="Contoh: IDOLA KEY"></div>  
+    <div class="field"><label>NAMA PADA KARTU</label><input id="cardNameInput" maxlength="32" placeholder="Nama / brand"></div>  
+    <div class="field"><label>JABATAN / DESKRIPSI</label><input id="cardRoleInput" maxlength="42" placeholder="Fotografer / Pemilik usaha"></div>  
+    <div class="field"><label>KONTAK</label><input id="cardContactInput" maxlength="42" placeholder="WhatsApp / Instagram / email"></div>  
+    <div class="field"><label>STYLED NOTE</label><input id="noteTextInput" maxlength="90" placeholder="Catatan singkat pada foto"></div>  
+    <div class="field"><label>PANGKAS LOGO (ZOOM)</label><input type="range" id="logoCrop" min="100" max="220" value="100"><div class="hint">Geser untuk memperbesar isi logo di dalam bingkai.</div></div>  
+    <div class="field"><label>GORESAN LOGO</label><input type="range" id="logoStroke" min="0" max="6" value="0"><div class="hint">Memberi garis tepi pada logo saat ditampilkan.</div></div>  
+    <div class="field"><label>SUDUT BINGKAI LOGO</label><input type="range" id="logoRound" min="0" max="28" value="0"></div>  
+    <div class="field" id="logoRemoveField"><label>HAPUS LATAR LOGO</label><button type="button" class="secondary" id="removeBgBtn">Hapus latar warna polos</button><div class="hint">Mendeteksi warna di sudut gambar; hasil terbaik untuk latar polos dan kontras.</div></div>  
+    <div class="field"><label>ALAMAT WATERMARK</label><input id="addressInput" value="Jakarta, Indonesia"></div>  
+    <div class="field"><label>WARNA AKSEN</label><input id="brandColor" type="color" value="#f6c331"></div>  
+  </div>  
+  <button class="wm-elements-toggle" id="wmElementsToggle">⌄  Elemen Watermark & Pengaturan Kamera</button>  
+  <div class="rowitem"><input class="switch" type="checkbox" id="logoToggle" checked><div class="grow"><strong>Logo</strong><small id="logoName">Belum ada logo</small></div><span class="chev">›</span></div>  
+  <div class="rowitem"><input class="switch" type="checkbox" id="cardToggle"><div class="grow"><strong>Kartu Nama</strong><small>Nama dan identitas</small></div></div>  
+  <div class="rowitem"><input class="switch" type="checkbox" id="tagToggle"><div class="grow"><strong>Tag</strong><small>Label kecil pada foto</small></div></div>  
+  <div class="rowitem"><input class="switch" type="checkbox" id="noteToggle"><div class="grow"><strong>Styled Note</strong></div></div>  
+  <div class="rowitem"><input class="switch" type="checkbox" id="timeToggle" checked><div class="grow"><strong id="timeLabel">Waktu: --</strong></div></div>  
+  <div class="rowitem"><input class="switch" type="checkbox" id="addressToggle" checked><div class="grow"><strong id="addressLabel">Alamat: Jakarta, Indonesia</strong></div></div>  
+  <div class="rowitem"><input class="switch" type="checkbox" id="coordToggle"><div class="grow"><strong>Koordinat GPS</strong></div></div>  
+  <div class="rowitem"><input class="switch" type="checkbox" id="weatherToggle"><div class="grow"><strong>Cuaca</strong></div></div>  
+  <div class="rowitem"><input class="switch" type="checkbox" id="mapToggle"><div class="grow"><strong>Peta mini</strong></div></div>  
+  <div class="rowitem"><input class="switch" type="checkbox" id="altToggle"><div class="grow"><strong>Ketinggian</strong></div></div>  
+  <div class="rowitem"><input class="switch" type="checkbox" id="compassToggle"><div class="grow"><strong>Kompas</strong></div></div>  
+  <div class="rowitem"><input class="switch" type="checkbox" id="captionToggle"><div class="grow"><strong>Catatan</strong></div></div>  
+  <div class="rowitem"><input class="switch" type="checkbox" id="verifyToggle"><div class="grow"><strong>Kode Foto: verifikasi keaslian</strong></div></div>  
+  <div id="metadataStatus" class="note" style="background:#eef1f4;border-radius:10px;padding:10px;margin:9px 0;color:#535963">Metadata belum diminta. Aktifkan GPS untuk mengambil lokasi.</div>  
+  <div class="section-label">Pengaturan kamera</div>  
+  <div class="rowitem"><input class="switch" id="gridToggle" type="checkbox" checked><div class="grow"><strong>Grid kamera</strong></div></div>  
+  <div class="rowitem"><input class="switch" id="flashToggle" type="checkbox"><div class="grow"><strong>Flash (jika didukung)</strong></div></div>  
+  <div class="rowitem"><input class="switch" id="timerToggle" type="checkbox"><div class="grow"><strong>Timer 3 detik</strong></div></div>  
+  <p class="note">GPS dan cuaca meminta izin lokasi serta koneksi internet. Peta mini pada foto berupa ilustrasi penanda lokasi, bukan peta jalan detail. Kode foto adalah sidik digital piksel asli sebelum watermark, bukan sertifikat keaslian.</p>  
+</div>  
+</div></div>  
+<div class="panel" id="logoPanel"><div class="sheet">  
+<div class="sheet-head"><h2>Tambahkan logo</h2><button class="closePanel">×</button></div><p class="note">Buat foto Anda terlihat lebih profesional</p>  
+<button class="choice" id="pickLogo"><span>▣</span>Pilih dari album <b style="margin-left:auto;color:#aaa">›</b></button>  
+<button class="choice" id="textLogo"><span>T</span>Hasilkan logo dengan teks <b style="margin-left:auto;color:#aaa">›</b></button>  
+<div class="field" id="textLogoField" style="display:none"><label>NAMA / TEKS LOGO</label><input id="logoText" maxlength="22" placeholder="Contoh: BRAND ANDA"><label style="margin-top:10px">GAYA LOGO</label><select id="logoStyle"><option value="bold">Bold modern</option><option value="outline">Outline</option><option value="serif">Classic serif</option></select><button class="primary" id="makeLogo">Buat logo teks</button></div>  
+<p class="note">Logo AI dan pencarian web belum dihubungkan pada prototipe offline ini.</p>  
+</div></div>  
+<div class="panel" id="galleryPanel"><div class="sheet gallery-sheet">  
+<div class="sheet-head"><h2>Galeri FrameMark</h2><button class="closePanel" aria-label="Tutup galeri">×</button></div>  
+<div class="gallery-toolbar"><small id="galleryCount">Memuat koleksi…</small><button class="share" id="galleryRefresh">↻ Perbarui</button></div>  
+<div class="gallery-grid" id="galleryGrid"></div>  
+<div class="gallery-detail" id="galleryDetail">Pilih foto atau video untuk pratinjau.</div><img class="gallery-preview" id="galleryPreviewImage" alt="Pratinjau foto galeri" hidden><video class="gallery-preview" id="galleryPreviewVideo" controls playsinline preload="metadata" hidden></video><div class="gallery-storage" id="galleryStorage">Menghitung penyimpanan…</div>  
+<div class="gallery-actions"><button id="galleryOpen">Buka di kamera</button><button id="galleryDownload">Ekspor file</button><button id="galleryShare">Bagikan</button><button id="galleryDelete" class="danger">Hapus item</button><button id="galleryClear" class="danger">Hapus semua</button><button id="galleryClose">Selesai</button></div>  
+<p class="note" style="margin-top:12px">Media disimpan di penyimpanan browser perangkat ini (IndexedDB). Menghapus data situs/browser dapat menghapus galeri. Ekspor file menyalin media ke folder unduhan.</p>  
+</div></div>  
+<div class="toast" id="toast"></div>  
+</main>  
+<script>  
+const $=s=>document.querySelector(s), video=$('#video'), photo=$('#photo'), canvas=$('#canvas');  
+let stream=null,facing='environment',zoom=1,zoomMin=.5,zoomMax=8,lastBlob=null,lastUrl=null,logoUrl=null,mode='PHOTO',pressTimer=null,dialOpen=false,dragging=false,recorder=null,recordChunks=[];  
+let galleryDB=null,galleryItems=[],selectedGalleryId=null,galleryUrls=[],galleryPreviewUrl=null;  
+// Satu konfigurasi watermark dipakai bersama oleh editor, preview, dan renderer ekspor.  
+const WM_CONFIG={logoEnabled:true,logoSize:76,logoOpacity:1,position:'left',x:.04,y:.70,accent:'#f6c331',title:'SHOT ON FRAMEMARK',showTime:true,showAddress:true,address:'Jakarta, Indonesia',showCaption:false,caption:'',showTag:false,tagText:'FM / VERIFIED',showCard:false,cardName:'',cardRole:'',cardContact:'',showNote:false,note:'',crop:100,stroke:0,round:0,removeBg:false};  
+const META={lat:null,lon:null,alt:null,accuracy:null,address:'',weather:'',temperature:null,wind:null,heading:null,verify:'',mapReady:false,busy:false};  
+function metadataLines(){const a=[];if($('#coordToggle').checked&&META.lat!=null)a.push(`${META.lat.toFixed(5)}, ${META.lon.toFixed(5)}`);if($('#altToggle').checked&&META.alt!=null)a.push(`Elevasi ${Math.round(META.alt)} m`);if($('#compassToggle').checked&&META.heading!=null)a.push(`Arah ${Math.round(META.heading)}° ${compassName(META.heading)}`);if($('#weatherToggle').checked&&META.weather)a.push(META.weather);if($('#verifyToggle').checked&&META.verify)a.push(`ID FOTO ${META.verify}`);return a;}  
+function compassName(d){return ['Utara','Timur Laut','Timur','Tenggara','Selatan','Barat Daya','Barat','Barat Laut'][Math.round(((d%360)+360)%360/45)%8]}  
+function updateMetaStatus(msg){const el=$('#metadataStatus');if(el)el.textContent=msg||([META.address,META.lat!=null?`${META.lat.toFixed(5)}, ${META.lon.toFixed(5)}`:'GPS belum aktif',META.weather].filter(Boolean).join(' · ')||'Metadata belum tersedia');}  
+function refreshMetaPreview(){refreshPreview();updateMetaStatus();}  
+async function acquireLocation(){if(!navigator.geolocation){toast('Browser tidak mendukung GPS');return}updateMetaStatus('Meminta izin lokasi…');navigator.geolocation.getCurrentPosition(async pos=>{META.lat=pos.coords.latitude;META.lon=pos.coords.longitude;META.alt=Number.isFinite(pos.coords.altitude)?pos.coords.altitude:null;META.accuracy=pos.coords.accuracy;META.mapReady=true;updateMetaStatus(`GPS akurat ±${Math.round(META.accuracy)} m · ${META.lat.toFixed(5)}, ${META.lon.toFixed(5)}`);if($('#addressToggle').checked||!$('#addressInput').value.trim()||$('#addressInput').value==='Jakarta, Indonesia'){try{const u=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${META.lat}&lon=${META.lon}&zoom=18`;const r=await fetch(u,{headers:{'Accept':'application/json'}});if(r.ok){const j=await r.json();const ad=j.address||{};const label=[ad.road||ad.pedestrian||ad.suburb,ad.village||ad.town||ad.city||ad.county,ad.state].filter(Boolean).join(', ');if(label){META.address=label;$('#addressInput').value=label;refreshPreview()}}}catch(e){console.warn('Reverse geocoding unavailable',e)}}if($('#weatherToggle').checked)loadWeather();refreshMetaPreview();},err=>{const m=err.code===1?'Izin lokasi ditolak. Aktifkan izin lokasi browser.':err.code===2?'Lokasi tidak tersedia.': 'Permintaan lokasi melewati batas waktu.';updateMetaStatus(m);toast(m)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}  
+async function loadWeather(){if(META.lat==null||META.lon==null){await new Promise(resolve=>{const old=updateMetaStatus;const start=()=>{if(META.lat!=null){resolve();return}setTimeout(start,250)};start()});if(META.lat==null)return}try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${META.lat}&longitude=${META.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`;const r=await fetch(u);if(!r.ok)throw Error('Cuaca tidak tersedia');const j=await r.json(),c=j.current||{};const labels={0:'Cerah',1:'Cerah berawan',2:'Berawan sebagian',3:'Mendung',45:'Berkabut',48:'Kabut tebal',51:'Gerimis',53:'Gerimis sedang',55:'Gerimis lebat',61:'Hujan ringan',63:'Hujan sedang',65:'Hujan lebat',71:'Salju ringan',80:'Hujan lokal',95:'Badai petir'};META.temperature=c.temperature_2m;META.wind=c.wind_speed_10m;META.weather=`${labels[c.weather_code]||'Cuaca'} · ${Math.round(c.temperature_2m)}°C · angin ${Math.round(c.wind_speed_10m)} km/j`;refreshMetaPreview()}catch(e){META.weather='Cuaca tidak tersedia';updateMetaStatus('GPS aktif; layanan cuaca tidak dapat dihubungi');refreshPreview()}}  
+function enableCompass(){const handler=e=>{let h=Number.isFinite(e.webkitCompassHeading)?e.webkitCompassHeading:Number.isFinite(e.alpha)?(360-e.alpha)%360:null;if(h!=null){META.heading=h;refreshMetaPreview()}};if(typeof DeviceOrientationEvent==='undefined'){toast('Sensor kompas tidak tersedia');$('#compassToggle').checked=false;return}const start=()=>window.addEventListener('deviceorientation',handler,true);if(typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(v=>v==='granted'?start():(toast('Izin sensor ditolak'),$('#compassToggle').checked=false)).catch(()=>{$('#compassToggle').checked=false;toast('Kompas tidak dapat diaktifkan')})}else start()}  
+async function makeVerificationCode(ctx){try{if(!crypto?.subtle)throw Error('crypto unavailable');const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;const hash=await crypto.subtle.digest('SHA-256',pixels);META.verify=Array.from(new Uint8Array(hash)).slice(0,6).map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();}catch(e){META.verify='FM-'+Date.now().toString(36).toUpperCase().slice(-7)}refreshPreview()}  
+function drawMiniMap(ctx,x,y,scale){const w=104*scale,h=68*scale;ctx.save();ctx.shadowBlur=0;ctx.fillStyle='rgba(12,18,23,.82)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,7*scale);else ctx.rect(x,y,w,h);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1*scale;ctx.stroke();ctx.strokeStyle='#a9b5ad';ctx.lineWidth=5*scale;for(const [a,b,c,d] of [[x-8*scale,y+17*scale,x+w+8*scale,y+48*scale],[x+24*scale,y-8*scale,x+68*scale,y+h+8*scale],[x-8*scale,y+58*scale,x+w+8*scale,y+8*scale]]){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}ctx.fillStyle='#ead64b';ctx.beginPath();ctx.arc(x+w/2,y+h/2,6*scale,0,Math.PI*2);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(x+w/2,y+h/2,2*scale,0,Math.PI*2);ctx.fill();ctx.restore()}  
+['coordToggle','altToggle','mapToggle','weatherToggle','addressToggle'].forEach(id=>$('#'+id)?.addEventListener('change',e=>{if(e.target.checked&&META.lat==null)acquireLocation();if(id==='weatherToggle'&&e.target.checked){if(META.lat!=null)loadWeather()}refreshMetaPreview()}));  
+$('#compassToggle')?.addEventListener('change',e=>{if(e.target.checked)enableCompass();refreshMetaPreview()});  
+$('#verifyToggle')?.addEventListener('change',refreshMetaPreview);  function syncWatermarkConfig(){
+WM_CONFIG.logoEnabled=$('#logoToggle').checked;WM_CONFIG.logoSize=Number($('#logoSize').value)||76;WM_CONFIG.logoOpacity=(Number($('#logoOpacity').value)||100)/100;WM_CONFIG.position=$('#wmPosition').value||'left';WM_CONFIG.accent=$('#brandColor').value||'#f6c331';WM_CONFIG.title=$('#cardToggle').checked?($('#cardNameInput').value.trim()||$('#logoText').value.trim()||'NAMA BRAND'):'SHOT ON FRAMEMARK';WM_CONFIG.showTime=$('#timeToggle').checked;WM_CONFIG.showAddress=$('#addressToggle').checked;WM_CONFIG.address=$('#addressInput').value.trim();WM_CONFIG.showCaption=$('#captionToggle').checked;WM_CONFIG.caption=$('#captionInput').value.trim();WM_CONFIG.showTag=$('#tagToggle').checked;WM_CONFIG.tagText=$('#tagTextInput').value.trim()||'FM / VERIFIED';WM_CONFIG.showCard=$('#cardToggle').checked;WM_CONFIG.cardName=$('#cardNameInput').value.trim();WM_CONFIG.cardRole=$('#cardRoleInput').value.trim();WM_CONFIG.cardContact=$('#cardContactInput').value.trim();WM_CONFIG.showNote=$('#noteToggle').checked;WM_CONFIG.note=$('#noteTextInput').value.trim();WM_CONFIG.crop=Number($('#logoCrop').value)||100;WM_CONFIG.stroke=Number($('#logoStroke').value)||0;WM_CONFIG.round=Number($('#logoRound').value)||0;
+}
+function persistWatermarkConfig(){syncWatermarkConfig();try{localStorage.setItem('framemark.wm.v3',JSON.stringify(WM_CONFIG))}catch(e){}}
+function restoreWatermarkConfig(){try{const saved=JSON.parse(localStorage.getItem('framemark.wm.v3')||'null');if(!saved)return;const fields={logoSize:'logoSize',logoOpacity:'logoOpacity',position:'wmPosition',accent:'brandColor',address:'addressInput',caption:'captionInput',tagText:'tagTextInput',cardName:'cardNameInput',cardRole:'cardRoleInput',cardContact:'cardContactInput',note:'noteTextInput',crop:'logoCrop',stroke:'logoStroke',round:'logoRound'};Object.entries(fields).forEach(([key,target])=>{if(saved[key]!=null){let val=key==='logoOpacity'?Math.round(saved[key]100):saved[key];$('#'+target).value=val}});['logoEnabled:logoToggle','showTime:timeToggle','showAddress:addressToggle','showCaption:captionToggle','showTag:tagToggle','showCard:cardToggle','showNote:noteToggle'].forEach(pair=>{let [key,id]=pair.split(':');if(saved[key]!=null)$('#'+id).checked=saved[key]});if(saved.x!=null)WM_CONFIG.x=saved.x;else if(saved.position==='right'){WM_CONFIG.x=.70;WM_CONFIG.y=.70}else if(saved.position==='top'){WM_CONFIG.x=.04;WM_CONFIG.y=.06}if(saved.y!=null)WM_CONFIG.y=saved.y;if(saved.accent)document.querySelectorAll('.wm-color').forEach(b=>b.classList.toggle('active',b.dataset.color===saved.accent))}catch(e){console.warn('Watermark config restore skipped',e)}}
+const toast=m=>{let t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2100)};
+function now(){let d=new Date();return {time:d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),date:d.toLocaleDateString('id-ID'),full:d.toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'})}}
+function refresh(){let n=now();$('#clock').textContent=n.time;$('#wmTime').innerHTML=n.time+' <small>WIB</small>'; $('#timeLabel').textContent='Waktu: '+n.full;$('#pvTime').textContent=n.time+' WIB';$('#wmDetail').innerHTML=n.date+'<br>'+($('#addressInput').value||'');$('#pvDetails').innerHTML=n.date+'<br>'+($('#addressInput').value||'');$('#addressLabel').textContent='Alamat: '+($('#addressInput').value||'Belum diatur')}
+setInterval(refresh,1000);refresh();
+async function startCamera(){
+if(recorder?.state==='recording'){toast('Hentikan video sebelum mengganti kamera');return}
+if(!window.isSecureContext){$('#empty').style.display='grid';$('#res').textContent='SECURE CONNECTION REQUIRED';toast('Kamera perlu HTTPS atau localhost. Jangan buka sebagai file biasa jika browser menolak izin.');return}
+if(!navigator.mediaDevices?.getUserMedia){$('#empty').style.display='grid';$('#res').textContent='CAMERA API NOT AVAILABLE';toast('Browser tidak menyediakan akses kamera. Coba Chrome terbaru melalui HTTPS.');return}
+try{
+if(stream)stream.getTracks().forEach(t=>t.stop());
+const [w,h]=($('#resolutionSelect')?.value||'1920x1080').split('x').map(Number);
+stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:w},height:{ideal:h}},audio:false});
+video.pause();video.removeAttribute('src');video.srcObject=stream;video.controls=false;await video.play();video.style.display='block';photo.style.display='none';$('#empty').style.display='none';
+const track=stream.getVideoTracks()[0],settings=track.getSettings?.()||{};
+const caps=track.getCapabilities?.()||{};zoomMin=caps.zoom?.min??1;zoomMax=caps.zoom?.max??8;
+if(zoom<zoomMin)zoom=zoomMin;if(zoom>zoomMax)zoom=zoomMax;
+applyZoom();$('#res').textContent=LIVE · ${settings.width||video.videoWidth}×${settings.height||video.videoHeight};
+const torch=$('#flashToggle');if(torch){torch.disabled=!caps.torch;if(!caps.torch)torch.checked=false}
+}catch(e){$('#empty').style.display='grid';$('#res').textContent='CAMERA UNAVAILABLE';let msg=e.name==='NotAllowedError'?'Izin kamera ditolak. Aktifkan izin kamera untuk situs ini.':e.name==='NotFoundError'?'Kamera tidak ditemukan pada perangkat.':e.name==='NotReadableError'?'Kamera sedang digunakan aplikasi lain.':e.message||'Kamera gagal dibuka.';toast(msg);console.error('FrameMark camera:',e)}
+}
+function applyZoom(){let track=stream?.getVideoTracks()[0],caps=track?.getCapabilities?.();if(caps?.zoom){let z=Math.min(caps.zoom.max,Math.max(caps.zoom.min,zoom));zoom=z;track.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{})}else{zoom=Math.max(1,zoom);video.style.transform=scale(${zoom})}$('#zoomValue').textContent=(Number.isInteger(zoom)?zoom:zoom.toFixed(1))+'×';const z=$('#dialCurrent');if(z)z.textContent=zoom.toFixed(1)+'×'}
+function setZoom(z){zoom=Math.min(zoomMax,Math.max(zoomMin,z));applyZoom()}
+function drawDial(){let svg=$('#dialSvg');let s='<path class="dial-bg" d="M8 190 A182 182 0 0 1 372 190 Z"/>';let cx=190,cy=190,r=153;for(let i=0;i<=30;i++){let a=Math.PI+(Math.PIi/30),x1=cx+Math.cos(a)r,y1=cy+Math.sin(a)r,x2=cx+Math.cos(a)(r-(i%5===0?17:9)),y2=cy+Math.sin(a)(r-(i%5===0?17:9));s+=<line class="tick ${i%5===0?'major':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>}let vals=[zoomMin,1,2,3,5,zoomMax].filter((v,i,a)=>v>=zoomMin&&v<=zoomMax&&a.indexOf(v)===i).sort((a,b)=>a-b);vals.forEach(v=>{let p=(v-.5)/7.5,a=Math.PI+Math.PI*p,x=cx+Math.cos(a)119,y=cy+Math.sin(a)119;s+=<text class="dial-label" x="${x}" y="${y+4}">${v}×</text>});s+='<text class="dial-current" id="dialCurrent" x="190" y="147">1.0×</text><text class="dial-hint" x="190" y="166">DRAG TO ZOOM</text>';svg.innerHTML=s;$('#dialCurrent').textContent=zoom.toFixed(1)+'×'}
+function openDial(){drawDial();$('#dial').classList.add('show');dialOpen=true}
+function closeDial(){if(dialOpen){$('#dial').classList.remove('show');dialOpen=false}}
+function dialMove(e){if(!dragging)return;let rect=$('#dial').getBoundingClientRect();let p=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));setZoom(zoomMin+p(zoomMax-zoomMin))}
+$('#dial').addEventListener('pointerdown',e=>{dragging=true;$('#dial').setPointerCapture(e.pointerId);dialMove(e)});$('#dial').addEventListener('pointermove',dialMove);$('#dial').addEventListener('pointerup',()=>{dragging=false;setTimeout(closeDial,350)});$('#dial').addEventListener('pointercancel',()=>{dragging=false;closeDial()});
+let pinchStart=0,pinchZoom=1;
+const stage=$('#stage');
+stage.addEventListener('touchstart',e=>{if(e.touches.length===2){pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pinchZoom=zoom}},{passive:true});
+stage.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinchStart){let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(pinchZoomd/pinchStart)}},{passive:true});
+stage.addEventListener('touchend',()=>{pinchStart=0},{passive:true});
+let zoomHold=false;
+const zoomControl=$('#zoomCurrent');
+zoomControl.addEventListener('pointerdown',e=>{zoomHold=false;try{zoomControl.setPointerCapture(e.pointerId)}catch(_){};pressTimer=setTimeout(()=>{zoomHold=true;openDial();dragging=true;toast('Geser jari untuk atur zoom')},380)});
+zoomControl.addEventListener('pointermove',e=>{if(zoomHold)dialMove(e)});
+zoomControl.addEventListener('pointerup',()=>{clearTimeout(pressTimer);if(!zoomHold){const presets=[zoomMin,1,2,3,5,zoomMax].filter((v,i,a)=>v>=zoomMin&&v<=zoomMax&&a.indexOf(v)===i).sort((a,b)=>a-b);let next=presets.find(v=>v>zoom+.03);if(next===undefined)next=zoomMin;setZoom(next)}dragging=false;if(zoomHold)setTimeout(closeDial,350);zoomHold=false});
+['pointerleave','pointercancel'].forEach(ev=>zoomControl.addEventListener(ev,()=>{clearTimeout(pressTimer);dragging=false;closeDial()}));
+$('#switchBtn').onclick=()=>{facing=facing==='environment'?'user':'environment';startCamera()};
+$('#resolutionSelect')?.addEventListener('change',()=>{if(stream)startCamera()});
+function openPanel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));if(id){$(id).classList.add('open');if(id==='#wmPanel')syncWmPreview()}}
+function syncWmPreview(){let pv=$('#wmPreviewVideo'),pi=$('#wmPreviewPhoto');if(lastUrl&&photo.style.display!=='none'&&photo.src){pi.src=photo.src;pi.style.display='block';pv.style.display='none'}else{pi.style.display='none';pv.style.display='block';if(video.srcObject)pv.srcObject=video.srcObject;else if(stream)pv.srcObject=stream;pv.play?.().catch(()=>{})}refreshPreview()}
+document.querySelectorAll('.closePanel').forEach(b=>b.onclick=()=>openPanel());
+$('#toolsBtn').onclick=()=>openPanel('#wmPanel');$('#doneWm').onclick=()=>{persistWatermarkConfig();refreshPreview();openPanel();refresh();toast('Pengaturan watermark disimpan')};
+$('#albumBtn').onclick=()=>$('#albumInput').click();$('#albumInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;showMedia(f);await saveGalleryItem(f,'imported');$('#albumInput').value=''};
+$('#thumb').onclick=()=>openGallery();
+function showMedia(blob){if(lastUrl)URL.revokeObjectURL(lastUrl);lastBlob=blob;lastUrl=URL.createObjectURL(blob);$('#empty').style.display='none';if(blob.type.startsWith('video/')){photo.style.display='none';video.pause();video.srcObject=null;video.src=lastUrl;video.controls=true;video.style.display='block';video.play().catch(()=>{})}else{video.pause();video.removeAttribute('src');video.srcObject=stream;video.controls=false;photo.src=lastUrl;photo.style.display='block';video.style.display='none'}$('#thumb').innerHTML='';if(blob.type.startsWith('image/')){let im=document.createElement('img');im.src=lastUrl;$('#thumb').append(im)}else $('#thumb').textContent='▶'}
+
+function makeLogoData(text,style){let c=document.createElement('canvas');c.width=640;c.height=220;let x=c.getContext('2d');x.clearRect(0,0,640,220);x.textAlign='center';x.textBaseline='middle';x.font=(style==='serif'?'900 90px Georgia':'900 86px system-ui');if(style==='outline'){x.lineWidth=5;x.strokeStyle='#e91e4b';x.strokeText(text.toUpperCase(),320,110);x.fillStyle='#fff';x.fillText(text.toUpperCase(),320,110)}else{x.fillStyle='#e91e4b';x.fillText(text.toUpperCase(),320,110);x.font='bold 25px system-ui';x.fillStyle='#fff';x.fillText('OFFICIAL',320,185)}return c.toDataURL('image/png')}
+function setLogo(src,name){logoUrl=src;$('#wmLogo').src=src;$('#previewLogo').src=src;$('#wmLogo').style.display=$('#logoToggle').checked?'block':'none';$('#previewLogo').style.display='block';$('#logoName').textContent=name;refreshPreview()}
+$('#logoToggle').onchange=()=>{$('#wmLogo').style.display=$('#logoToggle').checked&&logoUrl?'block':'none';$('#previewLogo').style.display=$('#logoToggle').checked&&logoUrl?'block':'none'};
+$('#pickLogo').onclick=()=>$('#logoInput').click();$('#logoInput').onchange=e=>{let f=e.target.files[0];if(!f)return;let u=URL.createObjectURL(f);setLogo(u,f.name);openPanel('#wmPanel')};
+$('#textLogo').onclick=()=>{$('#textLogoField').style.display=$('#textLogoField').style.display==='none'?'block':'none'};
+$('#makeLogo').onclick=()=>{let t=$('#logoText').value.trim();if(!t){toast('Masukkan teks logo dulu');return}setLogo(makeLogoData(t,$('#logoStyle').value),'Logo teks: '+t);openPanel('#wmPanel');toast('Logo teks dibuat')};
+function refreshPreview(){
+syncWatermarkConfig();let logo=WM_CONFIG.logoEnabled&&logoUrl;$('#wmLogo').style.display=logo?'block':'none';$('#previewLogo').style.display=logo?'block':'none';$('#pvTitle').textContent=WM_CONFIG.title;$('#wmTitle').textContent=WM_CONFIG.title;$('#wmTag').style.display=WM_CONFIG.showTag?'block':'none';$('#wmTag').textContent=WM_CONFIG.tagText;
+const detail=[...(WM_CONFIG.showTime?[now().date]:[]),...(WM_CONFIG.showAddress&&WM_CONFIG.address?[WM_CONFIG.address]:[]),...(WM_CONFIG.showCaption&&WM_CONFIG.caption?[WM_CONFIG.caption]:[]),...metadataLines()];$('#pvDetails').textContent=detail.join('\n');$('#wmDetail').textContent=detail.join('\n');$('#wmTime').style.display=WM_CONFIG.showTime?'block':'none';$('#wmDetail').style.display=detail.length?'block':'none';$('#wmLogo').style.width=WM_CONFIG.logoSize+'px';$('#wmLogo').style.opacity=WM_CONFIG.logoOpacity;$('#previewLogo').style.width=WM_CONFIG.logoSize+'px';$('#previewLogo').style.height='auto';$('#previewLogo').style.opacity=WM_CONFIG.logoOpacity;
+const card=[WM_CONFIG.cardRole,WM_CONFIG.cardContact].filter(Boolean).join(' • ');$('#pvCardLine').textContent=WM_CONFIG.showCard?card:'';$('#pvCardLine').style.display=WM_CONFIG.showCard&&card?'block':'none';$('#pvNote').textContent=WM_CONFIG.note;$('#pvNote').style.display=WM_CONFIG.showNote&&WM_CONFIG.note?'block':'none';$('#pvTag').textContent=WM_CONFIG.tagText;$('#pvTag').style.display=WM_CONFIG.showTag?'block':'none';
+$('#wmPreviewWatermark').style.setProperty('--wm-accent',WM_CONFIG.accent);$('#wmPreviewWatermark').style.left=(WM_CONFIG.x100)+'%';$('#wmPreviewWatermark').style.top=(WM_CONFIG.y100)+'%';$('#wmPreviewWatermark').style.right='auto';$('#wmPreviewWatermark').style.bottom='auto';$('#previewLogo').style.clipPath='inset(0 round '+WM_CONFIG.round+'px)';$('#previewLogo').style.filter=WM_CONFIG.stroke?'drop-shadow(1px 0 0 white) drop-shadow(-1px 0 0 white) drop-shadow(0 1px 0 white) drop-shadow(0 -1px 0 white)':'';$('#previewLogo').style.transform='scale('+(WM_CONFIG.crop/100)+')';
+}
+['cardToggle','tagToggle','timeToggle','addressToggle','captionToggle','noteToggle'].forEach(id=>$('#'+id).onchange=()=>{refreshPreview();persistWatermarkConfig()});
+['addressInput','captionInput','tagTextInput','cardNameInput','cardRoleInput','cardContactInput','noteTextInput','logoSize','logoOpacity','logoCrop','logoStroke','logoRound'].forEach(id=>$('#'+id).addEventListener('input',()=>{refreshPreview();persistWatermarkConfig()}));
+$('#brandColor')?.addEventListener('input',e=>{document.querySelectorAll('.wm-color').forEach(b=>b.classList.toggle('active',b.dataset.color===e.target.value));refreshPreview();persistWatermarkConfig()});
+document.querySelectorAll('.wm-color').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.wm-color').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#brandColor').value=b.dataset.color;refreshPreview();persistWatermarkConfig()}));
+$('#changeLogoBtn')?.addEventListener('click',()=>openPanel('#logoPanel'));
+$('#wmElementsToggle')?.addEventListener('click',()=>{$('#wmElementsToggle').parentElement.classList.toggle('expanded');$('#wmElementsToggle').textContent=$('#wmElementsToggle').parentElement.classList.contains('expanded')?'⌃  Sembunyikan Elemen & Pengaturan':'⌄  Elemen Watermark & Pengaturan Kamera'});
+document.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{let kind=b.dataset.edit;$('#wmAdvanced').classList.add('open');let map={size:'wmSizeField',opacity:'wmOpacityField',position:'wmPositionField',text:'wmTextField',crop:'logoCrop',stroke:'logoStroke',round:'logoRound',remove:'logoRemoveField'};let target=map[kind];if(target)$('#'+target).scrollIntoView({block:'nearest',behavior:'smooth'});if(kind==='remove')toast('Pilih Hapus latar untuk memproses logo');}));
+$('#wmPosition')?.addEventListener('change',()=>{let p=$('#wmPosition').value;if(p==='left'){WM_CONFIG.x=.04;WM_CONFIG.y=.70}else if(p==='right'){WM_CONFIG.x=.70;WM_CONFIG.y=.70}else{WM_CONFIG.x=.04;WM_CONFIG.y=.06}refreshPreview();persistWatermarkConfig()});
+
+$('#logoToggle').onchange=()=>{refreshPreview();persistWatermarkConfig()};
+$('#logoText')?.addEventListener('input',()=>{refreshPreview();persistWatermarkConfig()});
+$('#saveSettings')?.addEventListener('click',()=>{refreshPreview();toast('Pengaturan disimpan')});
+
+$('#toolsBtn').onclick=()=>openPanel('#wmPanel');
+$('#wmPanel').addEventListener('click',e=>{if(e.target===$('#wmPanel'))openPanel()});
+$('#logoPanel').addEventListener('click',e=>{if(e.target===$('#logoPanel'))openPanel()});
+// Geser watermark langsung pada area pratinjau; koordinat disimpan relatif terhadap foto.
+(()=>{const el=$('#wmPreviewWatermark'),area=$('#wmLivePreview');let active=false,dx=0,dy=0;el.addEventListener('pointerdown',e=>{active=true;el.classList.add('dragging');const r=el.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;el.setPointerCapture(e.pointerId);e.preventDefault()});el.addEventListener('pointermove',e=>{if(!active)return;const a=area.getBoundingClientRect(),r=el.getBoundingClientRect();let x=Math.max(0,Math.min(a.width-r.width,e.clientX-a.left-dx)),y=Math.max(0,Math.min(a.height-r.height,e.clientY-a.top-dy));WM_CONFIG.x=x/a.width;WM_CONFIG.y=y/a.height;el.style.left=(WM_CONFIG.x100)+'%';el.style.top=(WM_CONFIG.y100)+'%';el.style.right='auto';el.style.bottom='auto'});const end=()=>{if(active){active=false;el.classList.remove('dragging');persistWatermarkConfig()}};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)})();
+function processLogoImage(mode){if(!logoUrl){toast('Pilih logo terlebih dahulu');return}const img=$('#wmLogo');if(!img.complete||!img.naturalWidth){toast('Logo belum siap diproses');return}const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);if(mode==='remove'){try{const im=x.getImageData(0,0,c.width,c.height),d=im.data,samples=[];for(const [sx,sy] of [[0,0],[c.width-1,0],[0,c.height-1],[c.width-1,c.height-1]]){let i=(sy*c.width+sx)4;if(d[i+3]>40)samples.push([d[i],d[i+1],d[i+2]])}if(!samples.length){toast('Logo sudah transparan atau tidak ada latar sudut yang bisa dideteksi');return}const bg=samples.reduce((a,b)=>a.map((v,i)=>v+b[i]/samples.length),[0,0,0]);for(let i=0;i<d.length;i+=4){if(d[i+3]===0)continue;let dist=Math.hypot(d[i]-bg[0],d[i+1]-bg[1],d[i+2]-bg[2]);if(dist<48)d[i+3]=0;else if(dist<85)d[i+3]=Math.round(d[i+3](dist-48)/37)}x.putImageData(im,0,0)}catch(e){toast('Gagal memproses latar gambar');return}}let out=c.toDataURL('image/png');logoUrl=out;$('#wmLogo').src=out;$('#previewLogo').src=out;$('#logoName').textContent=mode==='remove'?'Logo (latar diproses)':'Logo diproses';refreshPreview();toast(mode==='remove'?'Latar polos dihapus secara otomatis':'Logo diperbarui')}
+$('#removeBgBtn')?.addEventListener('click',()=>processLogoImage('remove'));
+
+$('#gridToggle').onchange=e=>$('#grid').style.display=e.target.checked?'block':'none';
+$('#flashToggle').onchange=e=>{let t=stream?.getVideoTracks()[0],caps=t?.getCapabilities?.();if(caps?.torch)t.applyConstraints({advanced:[{torch:e.target.checked}]}).catch(()=>{e.target.checked=false;toast('Flash gagal diaktifkan')});else{e.target.checked=false;toast('Flash/torch tidak didukung kamera ini')}};
+function selectMode(m){mode=m;let buttons=[...document.querySelectorAll('#segment button')],i=['PHOTO','VIDEO'].indexOf(m);buttons.forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('#glider').style.transform=translateX(${i*100}%);toast('Mode '+m)}
+const seg=$('#segment');seg.querySelectorAll('button').forEach(b=>b.onclick=()=>selectMode(b.dataset.mode));
+let segDrag=false;function segSelectAt(x){let r=seg.getBoundingClientRect(),i=Math.max(0,Math.min(1,Math.floor((x-r.left)/r.width2)));selectMode(['PHOTO','VIDEO'][i])}
+seg.addEventListener('pointerdown',e=>{segDrag=true;seg.setPointerCapture(e.pointerId);segSelectAt(e.clientX)});seg.addEventListener('pointermove',e=>{if(segDrag)segSelectAt(e.clientX)});seg.addEventListener('pointerup',()=>segDrag=false);seg.addEventListener('pointercancel',()=>segDrag=false);
+function drawWatermark(ctx,w,h){
+syncWatermarkConfig();const c=WM_CONFIG,scale=w/430,pad=Math.max(14,w.035),x=Math.max(pad,Math.min(w-pad,wc.x)),y=Math.max(pad,Math.min(h-pad,hc.y));ctx.save();ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.82)';ctx.shadowBlur=8scale;ctx.shadowOffsetY=2scale;let cy=y;
+const logoOn=c.logoEnabled&&logoUrl&&$('#wmLogo').complete&&$('#wmLogo').naturalWidth>0;
+if(logoOn){const img=$('#wmLogo'),baseW=c.logoSizescale,drawW=baseWc.crop/100,ratio=img.naturalHeight/img.naturalWidth,drawH=Math.min(76scale,baseWratio)c.crop/100;ctx.save();ctx.globalAlpha=c.logoOpacity;let radius=c.roundscale;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,cy,baseW,Math.min(76scale,baseWratio),radius);else ctx.rect(x,cy,baseW,Math.min(76scale,baseWratio));ctx.clip();ctx.drawImage(img,x-(drawW-baseW)/2,cy-(drawH-Math.min(76scale,baseWratio))/2,drawW,drawH);ctx.restore();if(c.stroke>0){ctx.save();ctx.globalAlpha=c.logoOpacity;ctx.lineWidth=c.strokescale;ctx.strokeStyle='#fff';ctx.strokeRect(x,cy,baseW,Math.min(76scale,baseWratio));ctx.restore()}cy+=Math.min(76scale,baseWratio)+8scale;}
+ctx.shadowBlur=0;ctx.fillStyle=c.accent;ctx.fillRect(x,cy,48scale,3scale);cy+=9scale;ctx.shadowColor='rgba(0,0,0,.82)';ctx.shadowBlur=8scale;ctx.font=900 ${14*scale}px system-ui,sans-serif;ctx.fillStyle='#fff';ctx.fillText(c.title,x,cy);cy+=19scale;
+if(c.showTime){ctx.font=900 ${34*scale}px system-ui,sans-serif;ctx.fillText(now().time+' WIB',x,cy);cy+=37scale}
+ctx.font=700 ${11.5*scale}px system-ui,sans-serif;const lines=[];if(c.showTime)lines.push(now().date);if(c.showAddress&&c.address)lines.push(c.address);if(c.showCaption&&c.caption)lines.push(c.caption);lines.forEach(t=>{ctx.fillText(t,x,cy);cy+=15scale});
+if(c.showCard){const card=[c.cardRole,c.cardContact].filter(Boolean).join(' • ');if(card){ctx.font=700 ${11*scale}px system-ui,sans-serif;ctx.fillText(card,x,cy);cy+=15scale}}
+if(c.showNote&&c.note){ctx.font=750 ${12*scale}px system-ui,sans-serif;const tw=Math.min(ctx.measureText(c.note).width+18scale,300scale);ctx.fillStyle='#0009';ctx.fillRect(x,cy,tw,24scale);ctx.fillStyle=c.accent;ctx.fillRect(x,cy,3scale,24scale);ctx.fillStyle='#fff';ctx.fillText(c.note,x+9scale,cy+5scale);cy+=29scale}
+if(c.showTag){ctx.font=800 ${10*scale}px system-ui,sans-serif;ctx.fillStyle='#fff';ctx.fillText(c.tagText,x,cy);cy+=14scale}
+const meta=metadataLines();if(meta.length){ctx.font=700 ${10.5*scale}px system-ui,sans-serif;ctx.fillStyle='#fff';meta.forEach(t=>{ctx.fillText(t,x,cy);cy+=14scale})}
+if($('#mapToggle').checked&&META.lat!=null){drawMiniMap(ctx,x,cy+4scale,scale);cy+=78scale}
+ctx.restore();
+}
+async function capture(){
+let source,sw,sh;if(photo.src&&photo.style.display!=='none'){source=photo;sw=photo.naturalWidth;sh=photo.naturalHeight}else if(video.videoWidth&&video.style.display!=='none'){source=video;sw=video.videoWidth;sh=video.videoHeight}else{toast('Aktifkan kamera atau pilih foto');return}
+let ratio=$('#aspectSelect')?.value||'native',target=ratio==='native'?sw/sh:({'4:3':4/3,'16:9':16/9,'1:1':1,'3:4':3/4}[ratio]||sw/sh);let sx=0,sy=0,cw=sw,ch=sh;if(sw/sh>target){cw=sh*target;sx=(sw-cw)/2}else{ch=sw/target;sy=(sh-ch)/2}
+canvas.width=Math.round(cw);canvas.height=Math.round(ch);let ctx=canvas.getContext('2d');ctx.drawImage(source,sx,sy,cw,ch,0,0,canvas.width,canvas.height);if($('#verifyToggle').checked)await makeVerificationCode(ctx);drawWatermark(ctx,canvas.width,canvas.height);
+canvas.toBlob(async b=>{
+if(!b){toast('Gagal membuat foto');return}
+// Simpan hasil tanpa mengganti live preview ke foto statis.
+// Kamera tetap aktif sehingga pengguna bisa langsung mengambil foto berikutnya.
+if(lastUrl)URL.revokeObjectURL(lastUrl);
+lastBlob=b;lastUrl=URL.createObjectURL(b);
+$('#thumb').innerHTML='';
+const im=document.createElement('img');im.src=lastUrl;im.alt='Foto terakhir';$('#thumb').append(im);
+const stored=await saveGalleryItem(b,'photo');
+if(stored)toast('Foto + watermark tersimpan · kamera tetap aktif');
+else toast('Foto dibuat, tetapi gagal disimpan ke galeri');
+},'image/jpeg',.94)
+}
+async function doCapture(){if($('#timerToggle').checked){for(let n=3;n>0;n--){toast('Foto dalam '+n+'…');await new Promise(r=>setTimeout(r,1000))}}capture()}
+function saveCurrentMedia(){if(!lastBlob){toast('Belum ada foto atau video untuk disimpan');return}const ext=lastBlob.type.includes('png')?'png':lastBlob.type.includes('mp4')?'mp4':lastBlob.type.includes('webm')?'webm':'jpg';const a=document.createElement('a');a.href=lastUrl||URL.createObjectURL(lastBlob);a.download='framemark-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+ext;document.body.appendChild(a);a.click();a.remove();toast('File disiapkan untuk disimpan')}
+$('#saveBtn')?.addEventListener('click',saveCurrentMedia);
+function stopVideoRecording(){if(recorder&&recorder.state==='recording')recorder.stop()}
+function startVideoRecording(){
+if(!stream){toast('Kamera belum aktif. Izinkan akses kamera terlebih dahulu.');return}
+if(!window.MediaRecorder){toast('Perekaman video tidak didukung browser ini.');return}
+try{
+recordChunks=[];let options={};if(MediaRecorder.isTypeSupported('video/webm;codecs=vp9'))options.mimeType='video/webm;codecs=vp9';else if(MediaRecorder.isTypeSupported('video/webm'))options.mimeType='video/webm';else if(MediaRecorder.isTypeSupported('video/mp4'))options.mimeType='video/mp4';
+recorder=new MediaRecorder(stream,options);recorder.ondataavailable=e=>{if(e.data&&e.data.size)recordChunks.push(e.data)};
+recorder.onstop=async()=>{
+let type=recorder.mimeType||'video/webm',blob=new Blob(recordChunks,{type});
+// Simpan rekaman sebagai media terakhir, tetapi jangan mengganti sumber live camera.
+if(lastUrl)URL.revokeObjectURL(lastUrl);
+lastBlob=blob;lastUrl=URL.createObjectURL(blob);
+$('#thumb').innerHTML='';
+const mark=document.createElement('span');mark.textContent='▶';mark.style.cssText='display:grid;place-items:center;width:100%;height:100%;font-size:24px;color:#fff;background:#25282d';
+$('#thumb').append(mark);
+$('#shutter').classList.remove('recording');
+// Pulihkan stream kamera yang masih aktif setelah recorder selesai.
+video.pause();video.removeAttribute('src');video.srcObject=stream;video.controls=false;
+video.style.display='block';photo.style.display='none';$('#empty').style.display='none';
+try{if(stream&&stream.getVideoTracks().some(t=>t.readyState==='live')){await video.play();$('#res').textContent=LIVE · ${settings.width||video.videoWidth}×${settings.height||video.videoHeight};applyZoom()}else{$('#res').textContent='KAMERA TERHENTI · tekan tombol kamera untuk membuka lagi';toast('Rekaman selesai. Ketuk tombol kamera untuk mengaktifkan kembali')}}catch(err){$('#res').textContent='KAMERA TERHENTI · tekan tombol kamera untuk membuka lagi';toast('Rekaman selesai. Ketuk tombol kamera untuk mengaktifkan kembali')}
+const stored=await saveGalleryItem(blob,'video');
+if(stored)toast('Video tersimpan · kamera kembali LIVE');
+};
+recorder.start(250);$('#res').textContent='● RECORDING';$('#shutter').classList.add('recording');toast('Merekam video — tekan tombol merah untuk berhenti')
+}catch(e){toast('Gagal memulai video: '+e.message);console.error(e)}
+}
+$('#shutter').onclick=()=>{if(mode==='WM'){openPanel('#wmPanel');return}if(mode==='VIDEO'){if(recorder?.state==='recording')stopVideoRecording();else startVideoRecording();return}doCapture()};
+$('#shareBtn')?.addEventListener('click',()=>{if(lastBlob&&navigator.share){let f=new File([lastBlob],'framemark-media',{type:lastBlob.type||'image/jpeg'});navigator.share({files:[f],title:'FrameMark media'}).catch(()=>{})}else toast('Ambil foto atau rekam video dulu untuk dibagikan')});
+window.addEventListener('pagehide',()=>{if(recorder?.state==='recording')recorder.stop();if(stream)stream.getTracks().forEach(t=>t.stop())});
+
+// IndexedDB: koleksi media bertahan setelah halaman ditutup atau dimuat ulang.
+function openGalleryDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(Error('IndexedDB tidak didukung browser'));return}const req=indexedDB.open('FrameMarkGallery',1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('media')){const st=db.createObjectStore('media',{keyPath:'id',autoIncrement:true});st.createIndex('createdAt','createdAt')}};req.onsuccess=()=>{galleryDB=req.result;resolve(galleryDB)};req.onerror=()=>reject(req.error||Error('Database galeri gagal dibuka'))})}
+async function galleryStore(){if(!galleryDB)await openGalleryDB();return galleryDB}
+async function saveGalleryItem(blob,kind){try{const db=await galleryStore();const record={blob,kind,mime:blob.type||'application/octet-stream',size:blob.size,createdAt:Date.now(),name:framemark-${new Date().toISOString().replace(/[:.]/g,'-')}};await new Promise((resolve,reject)=>{const tx=db.transaction('media','readwrite');tx.objectStore('media').add(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Penyimpanan dibatalkan'))});return true}catch(e){console.error('Gallery save:',e);toast('Gagal menyimpan galeri: '+(e.message||'penyimpanan tidak tersedia'));return false}}
+async function getGalleryItems(){const db=await galleryStore();return new Promise((resolve,reject)=>{const req=db.transaction('media','readonly').objectStore('media').getAll();req.onsuccess=()=>resolve((req.result||[]).sort((a,b)=>b.createdAt-a.createdAt));req.onerror=()=>reject(req.error)})}
+function clearGalleryUrls(){galleryUrls.forEach(u=>URL.revokeObjectURL(u));galleryUrls=[]}
+function clearGalleryPreview(){if(galleryPreviewUrl){URL.revokeObjectURL(galleryPreviewUrl);galleryPreviewUrl=null}const im=$('#galleryPreviewImage'),v=$('#galleryPreviewVideo');im.hidden=true;im.removeAttribute('src');v.pause();v.hidden=true;v.removeAttribute('src');v.load()}
+function formatBytes(n){return n<1024?${n} B:n<1024*1024?${Math.max(1,Math.round(n/1024))} KB:${(n/1048576).toFixed(1)} MB}
+async function updateGalleryStorage(){const el=$('#galleryStorage');if(!el)return;try{if(navigator.storage?.estimate){const q=await navigator.storage.estimate();const used=Number(q.usage)||0,quota=Number(q.quota)||0;el.textContent=quota?Penyimpanan browser terpakai: ${formatBytes(used)} dari ${formatBytes(quota)} (perkiraan seluruh situs):Penyimpanan browser terpakai: ${formatBytes(used)}}else el.textContent='Informasi kapasitas penyimpanan tidak tersedia di browser ini.'}catch(e){el.textContent='Kapasitas penyimpanan tidak dapat diperiksa.'}}
+async function renderGallery(){const grid=$('#galleryGrid');grid.innerHTML='';clearGalleryUrls();clearGalleryPreview();try{galleryItems=await getGalleryItems();$('#galleryCount').textContent=${galleryItems.length} item · tersimpan di perangkat;if(!galleryItems.length){grid.innerHTML='<div class="gallery-empty" style="grid-column:1/-1">Belum ada foto atau video.<br>Ambil foto atau rekam video untuk mulai mengisi galeri.</div>';$('#galleryDetail').textContent='Galeri masih kosong.';selectedGalleryId=null;setGalleryActionState(false);await updateGalleryStorage();return}galleryItems.forEach(item=>{const url=URL.createObjectURL(item.blob);galleryUrls.push(url);const b=document.createElement('button');b.className='gallery-item';b.type='button';b.dataset.id=item.id;b.setAttribute('aria-label',${item.mime.startsWith('video/')?'Video':'Foto'} ${new Date(item.createdAt).toLocaleString('id-ID')});const media=document.createElement(item.mime.startsWith('video/')?'video':'img');if(media.tagName==='VIDEO'){media.muted=true;media.preload='metadata';media.playsInline=true}media.src=url;b.append(media);const kind=document.createElement('span');kind.className='media-kind';kind.textContent=item.mime.startsWith('video/')?'VIDEO':'FOTO';b.append(kind);const date=document.createElement('span');date.className='media-date';date.textContent=new Date(item.createdAt).toLocaleDateString('id-ID',{day:'2-digit',month:'short'});b.append(date);b.onclick=()=>selectGalleryItem(item.id);grid.append(b)});if(selectedGalleryId&&!galleryItems.some(x=>x.id===selectedGalleryId))selectedGalleryId=null;if(selectedGalleryId)selectGalleryItem(selectedGalleryId);else setGalleryActionState(false);await updateGalleryStorage()}catch(e){clearGalleryPreview();grid.innerHTML='<div class="gallery-empty" style="grid-column:1/-1">Galeri tidak dapat dibuka.<br>'+String(e.message||e)+'</div>';$('#galleryCount').textContent='Penyimpanan tidak tersedia';setGalleryActionState(false);console.error(e)}}
+function setGalleryActionState(enabled){['galleryOpen','galleryDownload','galleryShare','galleryDelete'].forEach(id=>{const el=$('#'+id);if(el)el.disabled=!enabled});$('#galleryClear').disabled=!galleryItems.length}
+function updateGalleryDetail(){const item=galleryItems.find(x=>x.id===selectedGalleryId);$('#galleryDetail').textContent=item?${item.mime.startsWith('video/')?'Video':'Foto'} · ${new Date(item.createdAt).toLocaleString('id-ID')} · ${formatBytes(item.size)} · ${item.mime}:'Pilih foto atau video untuk pratinjau.';setGalleryActionState(!!item)}
+function selectGalleryItem(id){selectedGalleryId=id;const item=galleryItems.find(x=>x.id===id);updateGalleryDetail();document.querySelectorAll('.gallery-item').forEach(x=>{const active=Number(x.dataset.id)===id;x.style.outline=active?'3px solid #e6c943':'none';x.setAttribute('aria-pressed',active?'true':'false')});clearGalleryPreview();if(!item)return;galleryPreviewUrl=URL.createObjectURL(item.blob);if(item.mime.startsWith('video/')){const v=$('#galleryPreviewVideo');v.src=galleryPreviewUrl;v.hidden=false}else{const im=$('#galleryPreviewImage');im.src=galleryPreviewUrl;im.hidden=false}}
+async function openGallery(){openPanel('#galleryPanel');await renderGallery()}
+async function selectedItem(){if(!selectedGalleryId){toast('Pilih satu item di galeri terlebih dahulu');return null}try{const db=await galleryStore();return await new Promise((resolve,reject)=>{const req=db.transaction('media','readonly').objectStore('media').get(selectedGalleryId);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})}catch(e){toast('Gagal membaca item galeri');return null}}
+$('#galleryRefresh').onclick=renderGallery;$('#galleryClose').onclick=()=>{clearGalleryPreview();clearGalleryUrls();openPanel()};$('#galleryOpen').onclick=async()=>{const item=await selectedItem();if(!item)return;showMedia(item.blob);openPanel();toast('Media dibuka di pratinjau kamera')};
+$('#galleryDownload').onclick=async()=>{const item=await selectedItem();if(!item)return;const ext=item.mime.includes('png')?'png':item.mime.includes('jpeg')||item.mime.includes('jpg')?'jpg':item.mime.includes('mp4')?'mp4':item.mime.includes('quicktime')?'mov':item.mime.includes('webm')?'webm':'bin';const url=URL.createObjectURL(item.blob),a=document.createElement('a');a.href=url;a.download=${item.name||'framemark'}.${ext};document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);toast('Ekspor dimulai — periksa folder Unduhan')};
+$('#galleryShare').onclick=async()=>{const item=await selectedItem();if(!item)return;if(!navigator.share){toast('Fitur berbagi tidak didukung browser ini. Gunakan Ekspor file.');return}try{const ext=item.mime.includes('mp4')?'mp4':item.mime.includes('webm')?'webm':'jpg',f=new File([item.blob],framemark-${item.id}.${ext},{type:item.mime});if(navigator.canShare&&!navigator.canShare({files:[f]})){toast('Browser tidak dapat membagikan file ini. Gunakan Ekspor file.');return}await navigator.share({files:[f],title:'FrameMark media'})}catch(e){if(e.name!=='AbortError')toast('Gagal membagikan media')}};
+$('#galleryDelete').onclick=async()=>{if(!selectedGalleryId){toast('Pilih item yang akan dihapus');return}const id=selectedGalleryId;try{const db=await galleryStore();await new Promise((resolve,reject)=>{const tx=db.transaction('media','readwrite');tx.objectStore('media').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});selectedGalleryId=null;await renderGallery();toast('Item dihapus dari galeri')}catch(e){toast('Gagal menghapus item')}};
+$('#galleryClear').onclick=async()=>{if(!galleryItems.length){toast('Galeri sudah kosong');return}if(!confirm('Hapus semua foto dan video dari galeri FrameMark di perangkat ini?'))return;try{const db=await galleryStore();await new Promise((resolve,reject)=>{const tx=db.transaction('media','readwrite');tx.objectStore('media').clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});selectedGalleryId=null;await renderGallery();toast('Semua item galeri dihapus')}catch(e){toast('Gagal mengosongkan galeri')}};
+
+restoreWatermarkConfig();refreshPreview();persistWatermarkConfig();updateMetaStatus();setGalleryActionState(false);startCamera();
+</script></body></html>
