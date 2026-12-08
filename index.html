@@ -57,7 +57,7 @@ footer{max-width:1200px;margin:auto;padding:0 20px 30px;color:#737e8d;font-size:
   const grid = document.getElementById("galeri");
   const status = document.getElementById("galleryStatus");
   const count = document.getElementById("totalCount");
-  const imagePattern = /\\.(png|jpe?g|webp|gif)$/i;
+  const imagePattern = /\.(png|jpe?g|webp|gif)$/i;
 
   function escapeText(value) {
     return String(value).replace(/[&<>"']/g, ch => ({
@@ -66,13 +66,13 @@ footer{max-width:1200px;margin:auto;padding:0 20px 30px;color:#737e8d;font-size:
   }
 
   function timeFromName(name) {
-    const m = name.match(/(\\d{8})[_-](\\d{6})/);
+    const m = name.match(/(\d{8})[_-](\d{6})/);
     if (!m) return "";
-    return m[2].replace(/(\\d{2})(\\d{2})(\\d{2})/, "$1:$2:$3");
+    return m[2].replace(/(\d{2})(\d{2})(\d{2})/, "$1:$2:$3");
   }
 
   function dateFromName(name) {
-    const m = name.match(/(\\d{4})(\\d{2})(\\d{2})/);
+    const m = name.match(/(\d{4})(\d{2})(\d{2})/);
     if (!m) return "";
     return m[3] + "-" + m[2] + "-" + m[1];
   }
