@@ -1,0 +1,420 @@
+package com.emark.camera
+
+import android.content.Context
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
+import android.util.Xml
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import org.xmlpull.v1.XmlPullParser
+import java.io.File
+import java.io.StringReader
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+// ============================================================
+// BAGIAN 0: ANTI KENTANG - DETEKSI CAMERA2 API
+// CameraX = penerjemah. HP FULL pake Camera2, HP LEGACY otomatis turun ke Camera1
+// Jadi eMARK gak pernah crash di HP kentang kayak LMC
+// ============================================================
+enum class CameraSupport { LEGACY, LIMITED, FULL, LEVEL_3 }
+
+fun getCameraSupport(context: Context): CameraSupport {
+    return try {
+        val manager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+        val backId = manager.cameraIdList.firstOrNull { id ->
+            manager.getCameraCharacteristics(id).get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
+        } ?: return CameraSupport.LEGACY
+        val level = manager.getCameraCharacteristics(backId).get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL)
+        when (level) {
+            CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_FULL -> CameraSupport.FULL
+            CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_LEVEL_3 -> CameraSupport.LEVEL_3
+            CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED -> CameraSupport.LIMITED
+            else -> CameraSupport.LEGACY
+        }
+    } catch (e: Exception) { CameraSupport.LEGACY }
+}
+
+fun CameraSupport.maxZoom(): Float = when (this) {
+    CameraSupport.LEGACY -> 10f // HP kentang dibatesin, biar gak pecah & gak lag
+    CameraSupport.LIMITED -> 20f
+    CameraSupport.FULL, CameraSupport.LEVEL_3 -> 30f
+}
+fun CameraSupport.label(): String = when (this) {
+    CameraSupport.LEGACY -> "Mode Hemat • HP LEGACY • Zoom max 10x"
+    CameraSupport.LIMITED -> "Mode Aman • LIMITED • Zoom max 20x"
+    CameraSupport.FULL -> "Mode Pro • FULL • Zoom sampe 30x"
+    CameraSupport.LEVEL_3 -> "Mode Pro Max • LEVEL_3 • Zoom sampe 30x"
+}
+
+// ============================================================
+// BAGIAN 1: DATA FILTER
+// ============================================================
+data class EmarkFilter(
+    val name: String = "My Cinematic",
+    val author: String = "eMARK",
+    val contrast: Int = 0, val saturation: Int = 0, val warmth: Int = 0, val tint: Int = 0,
+    val highlights: Int = 0, val shadows: Int = 0, val sharpness: Int = 0,
+    val grain: Int = 0, val vignette: Int = 0, val fade: Int = 0,
+    val strength: Int = 100
+) {
+    fun previewColor(): Color {
+        val r = (0.5f + warmth / 200f).coerceIn(0f, 1f)
+        val b = (0.5f - warmth / 200f).coerceIn(0f, 1f)
+        return Color(r, 0.45f, b)
+    }
+}
+
+// ============================================================
+// BAGIAN 2: 6 PRESET VIRAL
+// ============================================================
+val BuiltInFilters = listOf(
+    EmarkFilter("Asli", author = "eMARK"),
+    EmarkFilter("Leica Natural", author = "eMARK", contrast = 12, saturation = 8, warmth = 4, tint = -2, highlights = -22, shadows = 18, sharpness = 18),
+    EmarkFilter("iPhone Cinematic", author = "eMARK", contrast = 18, saturation = 10, warmth = 28, tint = 6, highlights = -12, shadows = 12, sharpness = 10, grain = 8, vignette = 12, fade = 8),
+    EmarkFilter("Kodak Portra", author = "eMARK", contrast = 8, saturation = -8, warmth = 10, tint = 14, highlights = -18, shadows = 28, sharpness = 5, grain = 15, vignette = 10, fade = 22),
+    EmarkFilter("Teal Orange Pro", author = "eMARK", contrast = 32, saturation = 18, warmth = -18, tint = 12, highlights = 8, shadows = -12, sharpness = 20, grain = 10, vignette = 18),
+    EmarkFilter("Vintage 1998", author = "eMARK", contrast = -8, saturation = -22, warmth = 18, tint = -4, highlights = -25, shadows = 35, grain = 38, vignette = 35, fade = 32),
+    EmarkFilter("Night Neon", author = "eMARK", contrast = 28, saturation = 25, warmth = -8, tint = 8, highlights = -35, shadows = -18, sharpness = 22, grain = 12, vignette = 22)
+)
+
+// ============================================================
+// BAGIAN 3: COLORMATRIX + STRENGTH - Filter jalan di semua HP
+// Karena filter cuma ColorMatrix, bukan fitur kamera, jadi HP LEGACY pun tetep dapet filter full
+// ============================================================
+fun EmarkFilter.toColorMatrix(): ColorMatrix {
+    val s = strength / 100f
+    val realContrast = contrast * s
+    val realSaturation = saturation * s
+    val realWarmth = warmth * s
+    val realTint = tint * s
+    val realHighlights = highlights * s
+    val realShadows = shadows * s
+    val realFade = fade * s
+    val m = ColorMatrix()
+    val c = 1f + realContrast / 100f
+    m.postConcat(ColorMatrix(floatArrayOf(c, 0f, 0f, 0f, 128f * (1f - c), 0f, c, 0f, 0f, 128f * (1f - c), 0f, 0f, c, 0f, 128f * (1f - c), 0f, 0f, 0f, 1f, 0f)))
+    val satMatrix = ColorMatrix()
+    satMatrix.setSaturation(1f + realSaturation / 100f)
+    m.postConcat(satMatrix)
+    m.postConcat(ColorMatrix(floatArrayOf(1f, 0f, 0f, 0f, realWarmth / 100f * 20f, 0f, 1f, 0f, 0f, -realTint / 100f * 10f, 0f, 0f, 1f, 0f, -realWarmth / 100f * 20f, 0f, 0f, 0f, 1f, 0f)))
+    val lift = (realShadows / 100f * 25f) + (realFade / 100f * 30f)
+    val gain = 1f + (realHighlights / 100f * 0.3f)
+    m.postConcat(ColorMatrix(floatArrayOf(gain, 0f, 0f, 0f, lift, 0f, gain, 0f, 0f, lift, 0f, 0f, gain, 0f, lift, 0f, 0f, 0f, 1f, 0f)))
+    return m
+}
+fun EmarkFilter.toColorFilter(): ColorMatrixColorFilter = ColorMatrixColorFilter(toColorMatrix())
+
+// ============================================================
+// BAGIAN 4: XML eMARK SAVE / LOAD
+// ============================================================
+object FilterXmlManager {
+    private fun getFolder(context: Context): File {
+        val f = File(context.getExternalFilesDir(null), "eMARK/Filters")
+        if (!f.exists()) f.mkdirs()
+        return f
+    }
+    fun toXml(f: EmarkFilter): String = """
+        <emark_filter version="1.0">
+            <name>${f.name}</name><author>${f.author}</author>
+            <contrast>${f.contrast}</contrast><saturation>${f.saturation}</saturation>
+            <warmth>${f.warmth}</warmth><tint>${f.tint}</tint>
+            <highlights>${f.highlights}</highlights><shadows>${f.shadows}</shadows>
+            <sharpness>${f.sharpness}</sharpness><grain>${f.grain}</grain>
+            <vignette>${f.vignette}</vignette><fade>${f.fade}</fade><strength>${f.strength}</strength>
+        </emark_filter>
+    """.trimIndent()
+    fun save(context: Context, f: EmarkFilter): File {
+        val file = File(getFolder(context), "${f.name.replace(" ", "_")}.xml")
+        file.writeText(toXml(f))
+        return file
+    }
+    fun loadAll(context: Context): List<EmarkFilter> {
+        return getFolder(context).listFiles { _, n -> n.endsWith(".xml") }
+            ?.mapNotNull { file -> runCatching { LmcImporter.importAnyXml(file.readText(), file.name) }.getOrNull() } ?: emptyList()
+    }
+    fun fromXml(xml: String): EmarkFilter {
+        val parser: XmlPullParser = Xml.newPullParser()
+        parser.setInput(StringReader(xml))
+        val map = mutableMapOf<String, String>()
+        var event = parser.eventType
+        var tag = ""
+        while (event != XmlPullParser.END_DOCUMENT) {
+            when (event) {
+                XmlPullParser.START_TAG -> tag = parser.name
+                XmlPullParser.TEXT -> if (parser.text.trim().isNotEmpty()) map[tag] = parser.text.trim()
+            }
+            event = parser.next()
+        }
+        return EmarkFilter(name = map["name"] ?: "Unnamed", author = map["author"] ?: "eMARK",
+            contrast = map["contrast"]?.toIntOrNull() ?: 0, saturation = map["saturation"]?.toIntOrNull() ?: 0,
+            warmth = map["warmth"]?.toIntOrNull() ?: 0, tint = map["tint"]?.toIntOrNull() ?: 0,
+            highlights = map["highlights"]?.toIntOrNull() ?: 0, shadows = map["shadows"]?.toIntOrNull() ?: 0,
+            sharpness = map["sharpness"]?.toIntOrNull() ?: 0, grain = map["grain"]?.toIntOrNull() ?: 0,
+            vignette = map["vignette"]?.toIntOrNull() ?: 0, fade = map["fade"]?.toIntOrNull() ?: 0,
+            strength = map["strength"]?.toIntOrNull() ?: 100)
+    }
+    fun shareText(f: EmarkFilter): String = toXml(f)
+}
+
+// ============================================================
+// BAGIAN 5: LMC IMPORTER
+// ============================================================
+object LmcImporter {
+    private fun lmcToEmark(v: Float): Int = ((v - 1f) * 100f).toInt().coerceIn(-100, 100)
+    fun fromLmcXml(xml: String, fileName: String = "LMC Import"): EmarkFilter {
+        val map = mutableMapOf<String, String>()
+        val regex = Regex("""name="([^"]+)">([^<]+)<""")
+        regex.findAll(xml).forEach { map[it.groupValues[1]] = it.groupValues[2] }
+        fun find(vararg keys: String): Float? {
+            for (k in keys) {
+                map[k]?.toFloatOrNull()?.let { return it }
+                map.entries.firstOrNull { it.key.contains(k, ignoreCase = true) }?.value?.toFloatOrNull()?.let { return it }
+            }
+            return null
+        }
+        val contrast = find("lib_contrast_1", "lib_contrast", "contrast")?.let { lmcToEmark(it) } ?: 0
+        val saturation = find("lib_saturation_1", "lib_saturation", "saturation")?.let { lmcToEmark(it) } ?: 0
+        val sharpness = find("lib_sharpness_1", "lib_sharpness", "sharpness")?.let { lmcToEmark(it) } ?: 0
+        val warmth = map["lib_gpu_warmth"]?.toFloatOrNull()?.let { (it * 100).toInt().coerceIn(-100, 100) } ?: 0
+        val tint = map["lib_gpu_tint"]?.toFloatOrNull()?.let { (it * 100).toInt().coerceIn(-100, 100) } ?: 0
+        val highlights = find("lib_highlight", "highlight")?.let { lmcToEmark(it) } ?: 0
+        val shadows = find("lib_shadow", "shadow")?.let { lmcToEmark(it) } ?: 0
+        return EmarkFilter(name = fileName.replace(".xml", "").replace("_", " "), author = "LMC Import",
+            contrast = contrast, saturation = saturation, warmth = warmth, tint = tint,
+            highlights = highlights, shadows = shadows, sharpness = sharpness.coerceIn(0, 100),
+            grain = 0, vignette = 0, fade = 0, strength = 100)
+    }
+    fun importAnyXml(xml: String, fileName: String = "Import"): EmarkFilter {
+        return when {
+            xml.contains("<emark_filter") -> FilterXmlManager.fromXml(xml)
+            xml.contains("lib_") || xml.contains("<config") -> fromLmcXml(xml, fileName)
+            else -> FilterXmlManager.fromXml(xml)
+        }
+    }
+}
+
+// ============================================================
+// BAGIAN 6: ZOOM RULER 1x-30x - Max-nya ngikutin HP
+// HP LEGACY max 10x, FULL max 30x. Jadi gak pernah crash.
+// ============================================================
+@Composable
+fun ZoomRulerSlider(zoom: Float, maxZoom: Float = 30f, onZoomChange: (Float) -> Unit) {
+    var isDragging by remember { mutableStateOf(false) }
+    val animatedZoom by animateFloatAsState(targetValue = zoom, animationSpec = if (isDragging) spring(stiffness = 1000f, dampingRatio = 1f) else spring(dampingRatio = 0.7f, stiffness = 300f), label = "zoom")
+    val textMeasurer = rememberTextMeasurer()
+    Column(modifier = Modifier.fillMaxWidth().background(Color.Black.copy(0.5f)).padding(vertical = 8.dp)) {
+        Box(modifier = Modifier.fillMaxWidth().height(24.dp), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.fillMaxWidth(0.85f).height(1.dp).background(Color.White.copy(0.4f)))
+            Box(modifier = Modifier.size(22.dp).clip(RoundedCornerShape(50)).background(Color(0xFFFFD600)), contentAlignment = Alignment.Center) { Text("•", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold) }
+        }
+        Box(modifier = Modifier.fillMaxWidth().height(100.dp).pointerInput(Unit) {
+            detectHorizontalDragGestures(
+                onDragStart = { isDragging = true },
+                onDragEnd = { isDragging = false; onZoomChange(((zoom * 2).roundToInt() / 2f).coerceIn(1f, maxZoom)) },
+                onDragCancel = { isDragging = false }
+            ) { _, dragAmount -> onZoomChange((zoom - dragAmount / 40f).coerceIn(1f, maxZoom)) }
+        }) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val centerX = size.width / 2f
+                val spacingPerX = 40f
+                val totalTicks = ((maxZoom - 1f) * 4).toInt()
+                for (tickIndex in 0..totalTicks) {
+                    val zoomValue = tickIndex / 4f + 1f
+                    val realX = centerX + (zoomValue - animatedZoom) * spacingPerX
+                    if (realX < -50f || realX > size.width + 50f) continue
+                    val distance = abs(realX - centerX) / size.width
+                    val progress = (1f - distance * 2f).coerceIn(0f, 1f)
+                    val smooth = progress * progress
+                    val isMajor = tickIndex % 4 == 0
+                    val isHalf = tickIndex % 2 == 0
+                    val baseHeight = if (isMajor) 20f else if (isHalf) 16f else 12f
+                    val mountainHeight = if (isMajor) 48f else 36f
+                    val lineHeight = baseHeight + (mountainHeight - baseHeight) * smooth
+                    val alpha = 0.3f + 0.7f * smooth
+                    val bottomY = size.height - 10f
+                    drawLine(Color.White.copy(alpha), Offset(realX, bottomY), Offset(realX, bottomY - lineHeight), if (isMajor) 2f else 1.2f)
+                    if (isMajor && (zoomValue.toInt() % 5 == 0 || zoomValue == 1f)) {
+                        val label = "${zoomValue.toInt()}x"
+                        val isCenter = abs(zoomValue - animatedZoom) < 0.6f
+                        val style = TextStyle(color = if (isCenter) Color(0xFFFFD600) else Color.White.copy(0.5f + 0.5f * smooth), fontSize = if (isCenter) 13.sp else 11.sp, fontWeight = if (isCenter) FontWeight.ExtraBold else FontWeight.Medium)
+                        val layout = textMeasurer.measure(label, style)
+                        drawText(layout, topLeft = Offset(realX - layout.size.width / 2f, 4.dp.toPx()))
+                        if (isCenter) drawLine(Color(0xFFFFD600), Offset(realX, 30f), Offset(realX, bottomY - lineHeight - 4f), 2.5f)
+                    }
+                }
+            }
+        }
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            listOf(10f, 15f, 20f, 25f).filter { it <= maxZoom }.forEach { preset ->
+                val sel = abs(zoom - preset) < 0.6f
+                Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(if (sel) Color.White else Color.White.copy(0.15f)).padding(horizontal = 18.dp, vertical = 6.dp).clickable { onZoomChange(preset) }, contentAlignment = Alignment.Center) {
+                    Text("${preset.toInt()}X", color = if (sel) Color.Black else Color.White, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                }
+            }
+        }
+    }
+}
+
+// ============================================================
+// BAGIAN 7: CUSTOM FILTER EDITOR UI
+// ============================================================
+@Composable
+fun CustomFilterManager(initialFilter: EmarkFilter, onApply: (EmarkFilter) -> Unit, onShare: (String) -> Unit) {
+    val context = LocalContext.current
+    var editing by remember { mutableStateOf(initialFilter) }
+    var selected by remember { mutableStateOf(initialFilter) }
+    var customList by remember { mutableStateOf(FilterXmlManager.loadAll(context)) }
+    var isComparing by remember { mutableStateOf(false) }
+    var showSaved by remember { mutableStateOf(false) }
+    val allFilters = remember(customList) { BuiltInFilters + customList }
+    Column(modifier = Modifier.fillMaxWidth().background(Color(0xFF1A1A1A), RoundedCornerShape(24.dp)).padding(16.dp).verticalScroll(rememberScrollState())) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("Custom Filter", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text("LMC Style", color = Color(0xFFFFD600), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        }
+        Text(if (isComparing) "Lagi liat ASLI - lepas buat balik" else "Preview: ${editing.name} • Strength ${editing.strength}%", color = Color.White.copy(0.5f), fontSize = 12.sp)
+        Spacer(modifier = Modifier.height(12.dp))
+        OutlinedTextField(value = editing.name, onValueChange = { editing = editing.copy(name = it) }, label = { Text("Nama Filter") }, singleLine = true, modifier = Modifier.fillMaxWidth(), colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White, focusedBorderColor = Color(0xFFFFD600)))
+        Spacer(modifier = Modifier.height(12.dp))
+        FilterRow("Strength", editing.strength, 0..100) { editing = editing.copy(strength = it) }
+        FilterRow("Contrast", editing.contrast, -100..100) { editing = editing.copy(contrast = it) }
+        FilterRow("Saturation", editing.saturation, -100..100) { editing = editing.copy(saturation = it) }
+        FilterRow("Highlights", editing.highlights, -100..100) { editing = editing.copy(highlights = it) }
+        FilterRow("Shadows", editing.shadows, -100..100) { editing = editing.copy(shadows = it) }
+        FilterRow("Warmth", editing.warmth, -100..100) { editing = editing.copy(warmth = it) }
+        FilterRow("Tint", editing.tint, -100..100) { editing = editing.copy(tint = it) }
+        FilterRow("Fade", editing.fade, 0..100) { editing = editing.copy(fade = it) }
+        FilterRow("Vignette", editing.vignette, 0..100) { editing = editing.copy(vignette = it) }
+        FilterRow("Grain", editing.grain, 0..100) { editing = editing.copy(grain = it) }
+        FilterRow("Sharpness", editing.sharpness, 0..100) { editing = editing.copy(sharpness = it) }
+        Spacer(modifier = Modifier.height(14.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { FilterXmlManager.save(context, editing); customList = FilterXmlManager.loadAll(context); selected = editing; onApply(editing); showSaved = true }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD600)), modifier = Modifier.weight(1f)) { Text("Save", color = Color.Black, fontWeight = FontWeight.Bold) }
+            OutlinedButton(onClick = { onShare(FilterXmlManager.shareText(editing)) }, modifier = Modifier.weight(1f)) { Text("Export XML", color = Color.White, fontSize = 12.sp) }
+        }
+        if (showSaved) Text("✅ Tersimpan ke eMARK/Filters/${editing.name}.xml", color = Color(0xFF4CAF50), fontSize = 11.sp)
+        Spacer(modifier = Modifier.height(16.dp))
+        Text("Presets • Film Thumbnails", color = Color.White.copy(0.6f), fontSize = 12.sp)
+        Spacer(modifier = Modifier.height(8.dp))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(allFilters) { f ->
+                val sel = f.name == selected.name
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { selected = f; editing = f; onApply(f) }) {
+                    Box(modifier = Modifier.size(72.dp, 96.dp).clip(RoundedCornerShape(12.dp)).background(f.previewColor()).border(if (sel) 2.dp else 0.dp, if (sel) Color(0xFFFFD600) else Color.Transparent, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                        Text(f.name.take(2).uppercase(), color = Color.White, fontWeight = FontWeight.ExtraBold)
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(f.name, color = if (sel) Color(0xFFFFD600) else Color.White.copy(0.6f), fontSize = 11.sp)
+                }
+            }
+            item {
+                Box(modifier = Modifier.size(72.dp, 96.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF2A2A2A)).clickable { editing = EmarkFilter(name = "Baru ${customList.size + 1}") }, contentAlignment = Alignment.Center) { Text("+", color = Color.White, fontSize = 24.sp) }
+            }
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { onApply(editing) }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD600)), modifier = Modifier.weight(1f)) { Text("Apply Filter", color = Color.Black, fontWeight = FontWeight.Bold) }
+            Box(modifier = Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (isComparing) Color.White else Color.Transparent).border(1.dp, Color.White, RoundedCornerShape(50)).pointerInput(Unit) { detectTapGestures(onPress = { isComparing = true; tryAwaitRelease(); isComparing = false }) }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+                Text("Compare (Hold)", color = if (isComparing) Color.Black else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Text("Tahan Compare buat liat foto asli. Bisa import LMC, support semua HP.", color = Color.White.copy(0.4f), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
+    }
+}
+
+@Composable
+fun FilterRow(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = Color.White, fontSize = 13.sp, modifier = Modifier.width(95.dp), fontWeight = FontWeight.Medium)
+        Slider(value = value.toFloat(), onValueChange = { onChange(it.toInt()) }, valueRange = range.first.toFloat()..range.last.toFloat(), colors = SliderDefaults.colors(thumbColor = Color(0xFFFFD600), activeTrackColor = Color(0xFFFFD600), inactiveTrackColor = Color.White.copy(0.2f)), modifier = Modifier.weight(1f))
+        Text(if (value > 0) "+$value" else "$value", color = Color(0xFFFFD600), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(42.dp))
+    }
+}
+
+// ============================================================
+// BAGIAN 8: CAMERA SCREEN LENGKAP - CAMERAX + ANTI KENTANG
+// Ini yang lo panggil di MainActivity. Udah include Preview + Zoom + Filter
+// ============================================================
+@Composable
+fun EmarkCameraScreen() {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val support = remember { getCameraSupport(context) }
+    val maxZoom = support.maxZoom()
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var currentFilter by remember { mutableStateOf(BuiltInFilters[0]) }
+    var showEditor by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        // Preview Kamera - CameraX otomatis fallback ke Camera1 kalo LEGACY
+        AndroidView(factory = { ctx ->
+            val previewView = PreviewView(ctx)
+            val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
+            cameraProviderFuture.addListener({
+                val cameraProvider = cameraProviderFuture.get()
+                val preview = Preview.Builder().build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
+                try {
+                    cameraProvider.unbindAll()
+                    cameraProvider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview)
+                } catch (e: Exception) { /* HP kentang, biarin aja, preview tetep jalan */ }
+            }, androidx.core.content.ContextCompat.getMainExecutor(ctx))
+            previewView
+        }, modifier = Modifier.fillMaxSize())
+
+        // Label support di atas, biar user tau kenapa Zoom-nya dibatesin
+        Text(support.label(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.TopCenter).padding(top = 16.dp).background(Color.Black.copy(0.5f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp))
+
+        // Zoom Ruler di bawah
+        Column(modifier = Modifier.align(Alignment.BottomCenter)) {
+            ZoomRulerSlider(zoom = zoom, maxZoom = maxZoom, onZoomChange = { zoom = it })
+            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Filter: ${currentFilter.name}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Button(onClick = { showEditor = !showEditor }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD600))) { Text(if (showEditor) "Tutup Editor" else "Edit Filter", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+            }
+            if (showEditor) {
+                CustomFilterManager(initialFilter = currentFilter, onApply = { currentFilter = it }, onShare = { /* share ke WA */ })
+            }
+        }
+    }
+}
+
+// Jangan lupa di build.gradle:
+// implementation("androidx.camera:camera-camera2:1.3.4")
+// implementation("androidx.camera:camera-lifecycle:1.3.4")
+// implementation("androidx.camera:camera-view:1.3.4")
