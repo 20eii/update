@@ -1,0 +1,751 @@
+================================================================================
+AUDIT UI/UX & PAKET VECTOR DRAWABLE XML LENGKAP - APLIKASI KAMERA eMARK
+================================================================================
+
+1. RINGKASAN AUDIT VISUAL & REKOMENDASI PER LAYAR
+--------------------------------------------------------------------------------
+A. Layar Kamera Utama & HUD
+- Penghapusan Duplikasi Kontrol:
+  Kontrol Flash sebelumnya muncul dua kali (pojok kanan atas & dalam pill bawah).
+  Pisahkan fungsi cepat (Quick HUD) dan kontrol framing/studio agar setiap fitur
+  memiliki satu titik kendali dengan touch target lega (>= 44dp - 48dp).
+- Pojok Kanan Atas (Quick HUD Pill - Floating Glass Pill radius 999dp):
+  * Mode PHOTO / PORTRAIT:
+    1. Flash (ic_emark_flash - outline; berubah #FFD60A saat aktif).
+    2. Efek / Filter (ic_emark_effects - menggantikan lingkaran putih polos).
+    3. Resolusi Kamera (chip teks ringkas seperti 1MP / 12MP / 50MP).
+  * Mode VIDEO:
+    1. Flash / Torch (ic_emark_flash).
+    2. Super Steady (ic_emark_super_steady - frame dengan gelombang stabil).
+    3. Resolusi Video (chip teks seperti FHD 60 / 4K 30).
+- Pill Kontrol Bawah (Studio & Framing Pill - 7 Item):
+  1. Pengaturan       -> ic_emark_settings (Gear, menggantikan sliders).
+  2. Studio Watermark -> ic_emark_watermark (Badge frame, menggantikan pensil).
+  3. Timer            -> ic_emark_timer (Stopwatch bersih tanpa garis memotong handle).
+  4. Mode Malam       -> ic_emark_night (Bulan sabit outline; #FFD60A saat aktif).
+  5. Rasio Aspek      -> Chip teks 1:1 / 4:3 / 16:9 dengan bingkai tipis.
+  6. Grid             -> ic_emark_grid (Garis bantu 3x3 proporsional).
+  7. Tutup (X)        -> Tombol untuk menciutkan toolbar pill.
+- Baris Bawah:
+  * Thumbnail Galeri: Tampilkan pratinjau foto terakhir berbingkai tipis
+    (rounded squircle) atau ikon galeri minimalis jika kosong.
+
+B. Menu "Edit Template" (Atur Elemen Watermark)
+- Header Kiri Atas  -> Gunakan ic_emark_watermark (menggantikan ikon pensil).
+- Waktu             -> ic_emark_time
+- Perbarui GPS      -> ic_emark_refresh (di sisi kanan baris).
+- Alamat            -> ic_emark_address (pin lokasi, menggantikan crosshair).
+- Koordinat         -> ic_emark_coordinate (target koordinat).
+- Cuaca             -> ic_emark_weather (matahari outline 1.75dp).
+- Ketinggian        -> ic_emark_altitude (grafik elevasi + panah atas, menggantikan
+                       ikon petir/kilat yang kurang sesuai makna).
+- Peta Mini         -> ic_emark_mini_map (peta terlipat, menggantikan sparkle).
+- Kode Foto         -> ic_emark_photo_code (barcode/frame ID, menggantikan #).
+- Expand Peta Mini:
+  * Gaya ilustrasi Terang/Gelap -> Tambahkan ic_emark_map_light & ic_emark_map_dark.
+  * Ukuran peta (Slider)         -> Gunakan thumb lingkaran penuh (18dp-20dp)
+                                    agar menyatu rapi dengan track.
+
+C. Menu Editor Logo ("eMARK STUDIO...") & Popup "Tambah Template"
+- Grid Kontrol Logo (4x2):
+  1. Posisi       -> ic_emark_position
+  2. Ukuran       -> ic_emark_size
+  3. Transparansi -> ic_emark_opacity (kotak lapis/opasitas, menggantikan tetesan air).
+  4. Ganti Logo   -> ic_emark_replace_logo
+  5. Garis tepi   -> ic_emark_border (bingkai ganda, menggantikan kotak bertitik).
+  6. Sudut Bulat  -> ic_emark_corner_radius
+  7. Hapus latar  -> ic_emark_remove_bg
+  8. Teks         -> ic_emark_text (huruf T, menggantikan lingkaran gelap solid).
+- Popup "Tambah Template" (Ganti Logo):
+  1. Pilih dari album          -> ic_emark_gallery
+  2. Hasilkan logo dengan teks -> ic_emark_logo_text
+  3. Panah kanan               -> ic_emark_chevron_right
+
+D. Menu "Pengaturan"
+- Resolusi Foto (1MP-8MP) -> Seragamkan subteks label di bawah angka resolusi
+                             (misalnya "Standar" / "Tinggi" pada 8MP agar selaras).
+- Watermark eMARK         -> ic_emark_watermark
+- Lokasi GPS & Cuaca      -> ic_emark_address
+- Suara Shutter           -> ic_emark_shutter_sound
+- Teks Berjalan           -> ic_emark_marquee_text (tambahkan ikon di kiri judul).
+- Card Edit Watermark     -> ic_emark_watermark (menggantikan ikon pensil).
+- Card Eksperimental      -> ic_emark_experimental (ikon lab/diagnostik, menggantikan
+                             ikon pensil yang duplikat dengan Edit Watermark).
+
+E. Standarisasi Icon Design System
+- Kanvas & Viewport : 24dp x 24dp (area gambar aktif ~18dp x 18dp).
+- Ketebalan Garis   : Seragam 1.75dp di seluruh ikon.
+- Ujung & Sudut     : strokeLineCap="round", strokeLineJoin="round".
+- Warna Status      : Nonaktif = #E6FFFFFF | Aktif = #FFD60A.
+
+
+================================================================================
+2. PAKET LENGKAP VECTOR DRAWABLE XML (app/src/main/res/drawable/)
+================================================================================
+
+--- [BAGIAN A: KAMERA UTAMA & HUD] ---
+
+FILE 01: ic_emark_settings.xml (Pengaturan)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,15.5A3.5,3.5 0,1 0,12 8.5a3.5,3.5 0,0 0,0 7zM19.4,15a1.65,1.65 0,0 0,0.33 1.82l0.06,0.06a2,2 0,0 1,-2.83 2.83l-0.06,-0.06a1.65,1.65 0,0 0,-1.82 -0.33,1.65 1.65,0 0 0,-1 1.51V21a2,2 0,0 1,-4 0v-0.09A1.65,1.65 0,0 0,9 19.4a1.65,1.65 0,0 0,-1.82 0.33l-0.06,0.06a2,2 0,0 1,-2.83 -2.83l0.06,-0.06A1.65,1.65 0,0 0,4.68 15a1.65,1.65 0,0 0,-1.51 -1H3a2,2 0,0 1,0 -4h0.09A1.65,1.65 0,0 0,4.6 9a1.65,1.65 0,0 0,-0.33 -1.82l-0.06,-0.06a2,2 0,0 1,2.83 -2.83l0.06,0.06A1.65,1.65 0,0 0,9 4.68a1.65,1.65 0,0 0,1 -1.51V3a2,2 0,0 1,4 0v0.09a1.65,1.65 0,0 0,1 1.51,1.65 1.65,0 0 0,1.82 -0.33l0.06,-0.06a2,2 0,0 1,2.83 2.83l-0.06,0.06A1.65,1.65 0,0 0,19.4 9a1.65,1.65 0,0 0,1.51 1H21a2,2 0,0 1,0 4h-0.09a1.65,1.65 0,0 0,-1.51 1z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 02: ic_emark_watermark.xml (Studio Watermark / Header Edit Template)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M5,4h14a2,2 0,0 1,2 2v12a2,2 0,0 1,-2 2H5a2,2 0,0 1,-2 -2V6a2,2 0,0 1,2 -2z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M7.5,14.5h9M7.5,17h5.5M8,8.5h4.5v3H8z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 03: ic_emark_timer.xml (Timer)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,13m-7.5,0a7.5,7.5 0,1 0,15 0a7.5,7.5 0,1 0,-15 0z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,9.5v3.5l2.2,1.3M9.5,2.5h5M12,2.5v3M17.5,7l1.5,-1.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 04: ic_emark_flash.xml (Flash)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M13,2.5L4.5,13.5h6.5l-1,8 9.5,-11h-6.5l1,-8z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 05: ic_emark_night.xml (Mode Malam)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M20.2,14.6A8.2,8.2 0,0 1,9.4 3.8a8.2,8.2 0,1 0,10.8 10.8z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 06: ic_emark_grid.xml (Grid 3x3)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M8.5,3.5v17M15.5,3.5v17M3.5,8.5h17M3.5,15.5h17"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 07: ic_emark_effects.xml (Efek / Filter - Mode Foto)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M10.5,4.5l1.3,3.7 3.7,1.3 -3.7,1.3 -1.3,3.7 -1.3,-3.7 -3.7,-1.3 3.7,-1.3zM18,14.5l0.8,2.2 2.2,0.8 -2.2,0.8 -0.8,2.2 -0.8,-2.2 -2.2,-0.8 2.2,-0.8z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 08: ic_emark_super_steady.xml (Super Steady - Mode Video)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,8V5h3M17,5h3v3M20,16v3h-3M7,19H4v-3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M7.5,12c1.2,-2.2 2.4,-2.2 3.6,0s2.4,2.2 3.6,0 1.2,-1.1 1.8,0"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+
+--- [BAGIAN B: MENU EDIT TEMPLATE & PETA MINI] ---
+
+FILE 09: ic_emark_time.xml (Waktu)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,12m-8.5,0a8.5,8.5 0,1 0,17 0a8.5,8.5 0,1 0,-17 0z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,7.5v4.5l3,1.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 10: ic_emark_address.xml (Alamat / Lokasi GPS)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,21s-6.5,-5.7 -6.5,-11.2a6.5,6.5 0,1 1,13 0C18.5,15.3 12,21 12,21z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,10m-2.2,0a2.2,2.2 0,1 0,4.4 0a2.2,2.2 0,1 0,-4.4 0z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 11: ic_emark_coordinate.xml (Koordinat)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,12m-6.5,0a6.5,6.5 0,1 0,13 0a6.5,6.5 0,1 0,-13 0zM12,3v2.5M12,18.5V21M3,12h2.5M18.5,12H21"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,12m-1.5,0a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 12: ic_emark_weather.xml (Cuaca)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,12m-4,0a4,4 0,1 0,8 0a4,4 0,1 0,-8 0zM12,3v2M12,19v2M4.9,4.9l1.4,1.4M17.7,17.7l1.4,1.4M3,12h2M19,12h2M4.9,19.1l1.4,-1.4M17.7,6.3l1.4,-1.4"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 13: ic_emark_altitude.xml (Ketinggian / Altitude)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M3.5,19l5.5,-8.5 4,5.5 3,-4 4.5,7h-17z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M17.5,8.5V4M15.3,6.2L17.5,4l2.2,2.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 14: ic_emark_refresh.xml (Perbarui Data GPS & Cuaca)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M20,12a8,8 0,0 1,-13.66 5.66L4,15.32M4,12a8,8 0,0 1,13.66 -5.66L20,8.68"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,19v-3.68h3.68M20,5v3.68h-3.68"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 15: ic_emark_mini_map.xml (Peta Mini)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M3,6.5l6,-3 6,3 6,-3v14l-6,3 -6,-3 -6,3v-14zM9,3.5v14M15,6.5v14"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 16: ic_emark_photo_code.xml (Kode Foto)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,8V5h3M17,5h3v3M20,16v3h-3M7,19H4v-3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M8,8.5v7M11,8.5v7M13.5,8.5v7M16,8.5v7"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 17: ic_emark_map_light.xml (Gaya Ilustrasi Terang)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,12m-4,0a4,4 0,1 0,8 0a4,4 0,1 0,-8 0zM12,3.5v2M12,18.5v2M5.5,5.5l1.4,1.4M17.1,17.1l1.4,1.4M3.5,12h2M18.5,12h2M5.5,18.5l1.4,-1.4M17.1,6.9l1.4,-1.4"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 18: ic_emark_map_dark.xml (Gaya Ilustrasi Gelap)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M19.8,14.5A8,8 0,0 1,9.5 4.2a8,8 0,1 0,10.3 10.3z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+
+--- [BAGIAN C: EDITOR LOGO & POPUP TAMBAH TEMPLATE] ---
+
+FILE 19: ic_emark_position.xml (Posisi Logo)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,3v18M3,12h18M12,3l-2.5,2.5M12,3l2.5,2.5M12,21l-2.5,-2.5M12,21l2.5,-2.5M3,12l2.5,-2.5M3,12l2.5,2.5M21,12l-2.5,-2.5M21,12l-2.5,2.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 20: ic_emark_size.xml (Ukuran Logo)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,5h16v14H4zM14,9h3v3M17,9l-3.5,3.5M10,15H7v-3M7,15l3.5,-3.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 21: ic_emark_opacity.xml (Transparansi)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M5,5h14v14H5z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M5,12h14M12,5v14M8.5,8.5h3.5v3.5H8.5zM12,12h3.5v3.5H12z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 22: ic_emark_replace_logo.xml (Ganti Logo)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,6a2,2 0,0 1,2 -2h12a2,2 0,0 1,2 2v7M4,15l4.5,-4.5 3.5,3.5 2.5,-2.5 3.5,3.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M19.5,17.5h-5.5M16,15.5l-2,2 2,2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 23: ic_emark_border.xml (Garis Tepi)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,4h16v16H4z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M7.5,7.5h9v9h-9z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 24: ic_emark_corner_radius.xml (Sudut Bulat)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,11V8a4,4 0,0 1,4 -4h3M13,4h3a4,4 0,0 1,4 4v3M20,13v3a4,4 0,0 1,-4 4h-3M11,20H8a4,4 0,0 1,-4 -4v-3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M8.5,15.5v-4a3,3 0,0 1,3 -3h4"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 25: ic_emark_remove_bg.xml (Hapus Latar)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,3.5L3.5,8l8.5,4.5L20.5,8 12,3.5z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M3.5,14l8.5,4.5L20.5,14M3.5,4l17,17"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 26: ic_emark_text.xml (Teks)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M5,6.5h14M12,6.5v12M9,18.5h6"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 27: ic_emark_gallery.xml (Pilih dari Album)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,6a2,2 0,0 1,2 -2h12a2,2 0,0 1,2 2v12a2,2 0,0 1,-2 2H6a2,2 0,0 1,-2 -2V6z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M8.5,9.5m-1.3,0a1.3,1.3 0,1 0,2.6 0a1.3,1.3 0,1 0,-2.6 0zM4.5,16.5l4.5,-4.5 3.5,3.5 3,-3 4,4"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 28: ic_emark_logo_text.xml (Hasilkan Logo dengan Teks)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4.5,6.5h11M10,6.5v11.5M14.5,12h5M17,12v6"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M18.5,5.5l0.5,1.5 1.5,0.5 -1.5,0.5 -0.5,1.5 -0.5,-1.5 -1.5,-0.5 1.5,-0.5z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 29: ic_emark_chevron_right.xml (Panah Kanan)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M9.5,6.5l5.5,5.5 -5.5,5.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+
+--- [BAGIAN D: MENU PENGATURAN] ---
+
+FILE 30: ic_emark_shutter_sound.xml (Suara Shutter)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M5,9.5h3.5L13.5,5v14l-5,-4.5H5v-5z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M16.5,9.2a4,4 0,0 1,0 5.6M19,7a7.2,7.2 0,0 1,0 10"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 31: ic_emark_marquee_text.xml (Teks Berjalan)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M6,8h12M12,8v8M9.5,16h5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,12h2M18,12h2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+FILE 32: ic_emark_experimental.xml (Eksperimental)
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M9,4h6M10,4v5.5L5.5,17.5a1.5,1.5 0,0 0,1.3 2.2h10.4a1.5,1.5 0,0 0,1.3 -2.2L14,9.5V4"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M7.5,15.5h9"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>
+
+
+================================================================================
+3. CATATAN IMPLEMENTASI & VALIDASI GITHUB ACTIONS
+================================================================================
+- Tint Dinamis: Gunakan app:tint atau ImageViewCompat.setImageTintList() agar
+  seluruh 32 ikon di atas fleksibel dipakai baik di latar gelap (#FFFFFF /
+  #FFD60A) maupun di badge terang pada menu Edit Template (misalnya #1A73E8).
+- GitHub Actions: Simpan artefak screenshot emulator (xhdpi/xxhdpi) saat build
+  CI berjalan untuk memastikan seluruh ikon ber-stroke 1.75dp tampil presisi.
+================================================================================
