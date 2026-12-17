@@ -149,4 +149,4 @@ implementation 'com.google.android.flexbox:flexbox:3.0.0'
 - *Saturation gak jadi teks lagi* - tapi jadi kotak warna beneran, jadi user liat warnanya, bukan baca `FE E7 D2`.
 - *Zoom dial pake rumus* `0.5 + (progress/100 * 9.5)` - jadi dari `0.5x` sampe `10x` halus, gak loncat.
 
-contoh grafis harus seperti ini: 
+contoh grafis harus seperti ini: https://raw.githubusercontent.com/20eii/update/refs/heads/main/diag.jpg
