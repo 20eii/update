@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LMC STUDIO — Interactive Mobile Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink: #FF2E63;
+      --cyan: #00E5FF;
+      --green: #00E676;
+      --yellow: #FFC300;
+      --purple: #7C4DFF;
+      --bg-black: #050508;
+      --card-bg: #0B1120;
+      --card-bg-2: #111832;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 46, 99, 0.12), transparent 36%),
+        radial-gradient(circle at 82% 28%, rgba(0, 229, 255, 0.10), transparent 36%),
+        radial-gradient(circle at 50% 90%, rgba(124, 77, 255, 0.10), transparent 40%),
+        #020204;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 12px;
+    }
+
+    /* Sleek Dark Phone Frame */
+    .phone-frame {
+      width: 100%;
+      max-width: 416px;
+      height: 860px;
+      max-height: 95vh;
+      background: linear-gradient(160deg, #1b1e2b 0%, #0e1018 45%, #171a26 100%);
+      border-radius: 44px;
+      padding: 11px;
+      box-shadow:
+        0 35px 90px rgba(0, 0, 0, 0.92),
+        0 0 0 1px rgba(255, 255, 255, 0.14),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phone-inner {
+      flex: 1;
+      background: var(--bg-black);
+      border-radius: 34px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Scrollable content area */
+    .phone-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px 18px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+
+    .phone-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Neon Cards with Gradient Glowing Borders */
+    .neon-card {
+      position: relative;
+      border-radius: 16px;
+      padding: 10px;
+      background: linear-gradient(180deg, rgba(11, 17, 32, 0.96) 0%, rgba(5, 5, 8, 0.98) 100%);
+      border: 1px solid transparent;
+      isolation: isolate;
+      scroll-margin-top: 8px;
+    }
+
+    .neon-card::before {
+      content: "";
+      position: absolute;
+      inset: -1.5px;
+      border-radius: 17px;
+      padding: 1.5px;
+      background: linear-gradient(
+        135deg,
+        var(--glow) 0%,
+        color-mix(in srgb, var(--glow) 22%, transparent) 48%,
+        var(--glow) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .card-pink {
+      --glow: #FF2E63;
+      box-shadow: 0 0 18px rgba(255, 46, 99, 0.22), inset 0 0 24px rgba(255, 46, 99, 0.05);
+    }
+
+    .card-cyan {
+      --glow: #00E5FF;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.20), inset 0 0 24px rgba(0, 229, 255, 0.05);
+    }
+
+    .card-green {
+      --glow: #00E676;
+      box-shadow: 0 0 18px rgba(0, 230, 118, 0.20), inset 0 0 24px rgba(0, 230, 118, 0.05);
+    }
+
+    .card-yellow {
+      --glow: #FFC300;
+      box-shadow: 0 0 18px rgba(255, 195, 0, 0.20), inset 0 0 24px rgba(255, 195, 0, 0.05);
+    }
+
+    .neon-subpanel {
+      background: rgba(17, 24, 50, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 11px;
+    }
+
+    /* Neon Text Glow */
+    .glow-pink { color: #FF2E63; text-shadow: 0 0 10px rgba(255, 46, 99, 0.75); }
+    .glow-cyan { color: #00E5FF; text-shadow: 0 0 10px rgba(0, 229, 255, 0.75); }
+    .glow-green { color: #00E676; text-shadow: 0 0 10px rgba(0, 230, 118, 0.75); }
+    .glow-yellow { color: #FFC300; text-shadow: 0 0 10px rgba(255, 195, 0, 0.75); }
+
+    /* Custom Range Sliders */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--thumb-color, #fff);
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px var(--thumb-glow, rgba(255,255,255,0.8));
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb:active {
+      transform: scale(1.2);
+    }
+
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--thumb-color, #fff);
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px var(--thumb-glow, rgba(255,255,255,0.8));
+      cursor: pointer;
+    }
+
+    /* Preset Thumbnail Strip */
+    .preset-card {
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      background: #0a0f1f;
+    }
+
+    .preset-card.active {
+      border-color: #00E5FF;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
+    }
+
+    /* Shutter flash animation */
+    @keyframes shutterFlash {
+      0% { opacity: 0; }
+      20% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+
+    .flash-active {
+      animation: shutterFlash 0.35s ease-out forwards;
+    }
+
+    /* Subtle pulse for live dots */
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+
+    .pulse-dot {
+      animation: pulseLive 1.5s infinite ease-in-out;
+    }
+
+    /* Lens selector active state */
+    .lens-card {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .lens-card.active {
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.18) 0%, rgba(17, 24, 50, 0.9) 100%);
+      border-color: #00E5FF !important;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      background: rgba(8, 11, 20, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      color: #6b7280;
+      transition: color 0.18s ease;
+    }
+
+    .nav-btn.active {
+      color: #00E5FF;
+    }
+
+    .nav-btn.active svg {
+      filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.7));
+    }
+
+    .text-shadow-crisp {
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame" role="region" aria-label="LMC STUDIO Interactive Mobile Preview">
+    <div class="phone-inner">
+
+      <!-- 1. TOP STATUS BAR & APP HEADER -->
+      <div class="shrink-0 bg-[#050508]/95 border-b border-white/[0.06] px-3 pt-2 pb-2 z-20">
+        <!-- Fake Mobile Status Bar -->
+        <div class="flex items-center justify-between text-[11px] font-semibold text-white/90 px-1 mb-2">
+          <span>21:47</span>
+          <!-- Dynamic Island pill -->
+          <div class="w-[82px] h-[18px] bg-black rounded-full border border-white/10 flex items-center justify-end pr-1.5">
+            <span class="w-[6px] h-[6px] rounded-full bg-gradient-to-br from-[#2d4375] to-[#0a0f1f]"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <!-- Signal bars -->
+            <svg width="13" height="10" viewBox="0 0 13 10" fill="none">
+              <rect x="0.5" y="6" width="2" height="3.5" rx="0.5" fill="white"/>
+              <rect x="3.5" y="4.2" width="2" height="5.3" rx="0.5" fill="white"/>
+              <rect x="6.5" y="2.2" width="2" height="7.3" rx="0.5" fill="white"/>
+              <rect x="9.5" y="0.5" width="2" height="9" rx="0.5" fill="white"/>
+            </svg>
+            <!-- Wifi -->
+            <svg width="12" height="10" viewBox="0 0 24 20" fill="none">
+              <path d="M2 7C7.5 2 16.5 2 22 7" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M6 11.5C9.5 8.5 14.5 8.5 18 11.5" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="12" cy="16" r="2" fill="white"/>
+            </svg>
+            <!-- Battery -->
+            <span class="text-[10px]">86%</span>
+            <div class="w-[18px] h-[9px] rounded-[2.5px] border border-white/70 p-[1px] relative flex items-center">
+              <div class="h-full bg-[#00E676] rounded-[1px]" style="width: 86%;"></div>
+              <div class="w-[1.5px] h-[4px] bg-white/70 rounded-r-sm absolute -right-[2.5px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- App Header -->
+        <header class="flex items-center gap-2.5">
+          <!-- Gradient circular lens logo -->
+          <div class="w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr from-[#FF2E63] via-[#7C4DFF] to-[#00E5FF] shrink-0 shadow-[0_0_12px_rgba(0,229,255,0.4)]">
+            <div class="w-full h-full rounded-full bg-[#090d1a] flex items-center justify-center">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="url(#lensGrad)" stroke-width="2"/>
+                <circle cx="12" cy="12" r="4" fill="url(#lensGrad)"/>
+                <path d="M12 3L15 8M21 12L16 15M12 21L9 16M3 12L8 9" stroke="#00E5FF" stroke-width="1.3" stroke-linecap="round" opacity="0.8"/>
+                <defs>
+                  <linearGradient id="lensGrad" x1="0" y1="0" x2="24" y2="24">
+                    <stop stop-color="#FF2E63"/>
+                    <stop offset="0.5" stop-color="#7C4DFF"/>
+                    <stop offset="1" stop-color="#00E5FF"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <h1 class="text-[17px] font-extrabold tracking-tight leading-none text-white">LMC STUDIO</h1>
+            <p class="text-[9px] font-semibold tracking-[0.16em] text-[#00E5FF]/85 mt-0.5">FILTER • XML • CAMERA</p>
+          </div>
+
+          <!-- Gold pill badge v2.4.1 PRO -->
+          <div class="px-2 py-1 rounded-full bg-[#1a1608] border border-[#FFC300]/75 shadow-[0_0_10px_rgba(255,195,0,0.28)] flex items-center gap-1 shrink-0">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="#FFC300">
+              <path d="M3 18L5 7L9.5 11L12 5L14.5 11L19 7L21 18H3Z"/>
+            </svg>
+            <span class="text-[10px] font-bold text-[#FFC300] tracking-tight">v2.4.1 PRO</span>
+          </div>
+
+          <!-- Notification bell -->
+          <button type="button" class="w-8 h-8 rounded-full bg-[#0f1629] border border-white/15 flex items-center justify-center relative shrink-0 hover:border-[#00E5FF]/60 transition-colors" aria-label="Notifications">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#FF2E63] absolute top-1.5 right-2"></span>
+          </button>
+        </header>
+      </div>
+
+      <!-- SCROLLABLE DASHBOARD -->
+      <main id="dashboardScroll" class="phone-scroll">
+
+        <!-- ===================================================== -->
+        <!-- 2. CARD 01 — STUDIO FILTER (PINK NEON)                 -->
+        <!-- ===================================================== -->
+        <section id="card-filter" class="neon-card card-pink">
+          <!-- Card Header -->
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#FF2E63] shadow-[0_0_8px_#FF2E63]"></span>
+            <span class="glow-pink text-[13px] font-extrabold tracking-wide">01</span>
+            <h2 class="text-white text-[13px] font-bold tracking-wide">STUDIO FILTER</h2>
+            <span class="px-1.5 py-[1px] rounded bg-[#FF2E63]/20 border border-[#FF2E63]/70 text-[#FF2E63] text-[9px] font-bold">LIVE</span>
+            <div class="flex-1"></div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </div>
+
+          <!-- Viewfinder + Vertical Preset Strip -->
+          <div class="flex gap-2">
+            <!-- Main Viewfinder -->
+            <div class="relative flex-1 h-[178px] rounded-[11px] overflow-hidden bg-[#0a0f1d] border border-white/15">
+              <img
+                id="viewfinderImg"
+                src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=800"
+                alt="Ramen Live Viewfinder"
+                class="w-full h-full object-cover transition-[filter] duration-150"
+                onerror="this.src='https://placehold.co/800x500/0B1120/FF2E63?text=RAMEN+VIEWFINDER'"
+              />
+              <!-- Subtle dark vignette -->
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/45 pointer-events-none"></div>
+
+              <!-- SVG Overlay: 3x3 Grid, Corner Brackets, Center Reticle -->
+              <svg id="viewfinderOverlay" class="absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-200" viewBox="0 0 260 178" preserveAspectRatio="none">
+                <!-- 3x3 Rule of thirds -->
+                <line x1="86.6" y1="0" x2="86.6" y2="178" stroke="rgba(255,255,255,0.22)" stroke-width="0.7"/>
+                <line x1="173.3" y1="0" x2="173.3" y2="178" stroke="rgba(255,255,255,0.22)" stroke-width="0.7"/>
+                <line x1="0" y1="59.3" x2="260" y2="59.3" stroke="rgba(255,255,255,0.22)" stroke-width="0.7"/>
+                <line x1="0" y1="118.6" x2="260" y2="118.6" stroke="rgba(255,255,255,0.22)" stroke-width="0.7"/>
+
+                <!-- White Corner Brackets -->
+                <path d="M8 20V8H20" stroke="white" stroke-width="1.8" fill="none" opacity="0.9"/>
+                <path d="M240 8H252V20" stroke="white" stroke-width="1.8" fill="none" opacity="0.9"/>
+                <path d="M8 158V170H20" stroke="white" stroke-width="1.8" fill="none" opacity="0.9"/>
+                <path d="M240 170H252V158" stroke="white" stroke-width="1.8" fill="none" opacity="0.9"/>
+
+                <!-- Center Focus Reticle -->
+                <path d="M116 78V71H123M137 71H144V78M144 100V107H137M123 107H116V100" stroke="rgba(255,255,255,0.9)" stroke-width="1.4" fill="none"/>
+                <line x1="126" y1="89" x2="134" y2="89" stroke="rgba(255,255,255,0.75)" stroke-width="1"/>
+                <line x1="130" y1="85" x2="130" y2="93" stroke="rgba(255,255,255,0.75)" stroke-width="1"/>
+              </svg>
+
+              <!-- Top-left CAMERA badge -->
+              <div class="absolute top-2 left-2 flex items-center gap-1.5 bg-black/55 backdrop-blur-sm px-1.5 py-0.5 rounded text-[8.5px] font-semibold text-white">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#FF2E63] pulse-dot"></span>
+                CAMERA 0 • 1080p 30fps
+              </div>
+              <!-- Top-right HDR badge -->
+              <div class="absolute top-2 right-2 bg-black/60 border border-white/40 px-1.5 py-0.5 rounded text-[8.5px] font-bold text-white">
+                HDR
+              </div>
+              <!-- Bottom-left Dynamic Filter Label -->
+              <div id="viewfinderFilterLabel" class="absolute bottom-1.5 left-2 text-[8.5px] font-bold text-white leading-tight text-shadow-crisp">
+                LMC FILTER:<br/>VIVID NIGHT 02
+              </div>
+              <!-- Bottom-right EXIF -->
+              <div class="absolute bottom-1.5 right-2 text-[8.5px] font-semibold text-white/95 text-shadow-crisp">
+                ISO 320 • f/1.8 • 1/60
+              </div>
+              <!-- Shutter Flash Overlay -->
+              <div id="shutterFlash" class="absolute inset-0 bg-white opacity-0 pointer-events-none"></div>
+            </div>
+
+            <!-- Right Vertical Preset Strip (5 clickable thumbnails) -->
+            <div class="w-[74px] flex flex-col gap-1.5 shrink-0">
+              <button type="button" data-preset="VIVID NIGHT" class="preset-card active text-left">
+                <div class="h-[26px] w-full overflow-hidden">
+                  <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=200" alt="Vivid Night" class="w-full h-full object-cover" style="filter: saturate(1.6) contrast(1.15);"/>
+                </div>
+                <div class="text-[7px] font-bold text-[#00E5FF] px-1 py-0.5 truncate">VIVID NIGHT</div>
+              </button>
+
+              <button type="button" data-preset="CINEMATIC" class="preset-card text-left">
+                <div class="h-[26px] w-full overflow-hidden">
+                  <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=200" alt="Cinematic" class="w-full h-full object-cover" style="filter: contrast(1.25) saturate(0.75) hue-rotate(-14deg);"/>
+                </div>
+                <div class="text-[7px] font-bold text-white/80 px-1 py-0.5 truncate">CINEMATIC</div>
+              </button>
+
+              <button type="button" data-preset="NEON POP" class="preset-card text-left">
+                <div class="h-[26px] w-full overflow-hidden">
+                  <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=200" alt="Neon Pop" class="w-full h-full object-cover" style="filter: saturate(2.1) hue-rotate(300deg) contrast(1.15);"/>
+                </div>
+                <div class="text-[7px] font-bold text-white/80 px-1 py-0.5 truncate">NEON POP</div>
+              </button>
+
+              <button type="button" data-preset="WARM FILM" class="preset-card text-left">
+                <div class="h-[26px] w-full overflow-hidden">
+                  <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=200" alt="Warm Film" class="w-full h-full object-cover" style="filter: sepia(0.45) saturate(1.4) brightness(1.05);"/>
+                </div>
+                <div class="text-[7px] font-bold text-white/80 px-1 py-0.5 truncate">WARM FILM</div>
+              </button>
+
+              <button type="button" data-preset="MONO X" class="preset-card text-left">
+                <div class="h-[26px] w-full overflow-hidden">
+                  <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=200" alt="Mono X" class="w-full h-full object-cover" style="filter: grayscale(1) contrast(1.35);"/>
+                </div>
+                <div class="text-[7px] font-bold text-white/80 px-1 py-0.5 truncate">MONO X</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3 Interactive Sliders -->
+          <div class="mt-2.5 flex flex-col gap-2">
+            <!-- Filter Slider -->
+            <div class="neon-subpanel px-2 py-1.5 flex items-center gap-2">
+              <div class="w-6 h-6 rounded-full bg-[#FF2E63]/15 border border-[#FF2E63]/40 flex items-center justify-center shrink-0">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FF2E63" stroke-width="2">
+                  <circle cx="13.5" cy="6.5" r=".5" fill="#FF2E63"/><circle cx="17.5" cy="10.5" r
