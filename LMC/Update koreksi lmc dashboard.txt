@@ -1,0 +1,2251 @@
+====================================================================
+
+LMC STUDIO DASHBOARD — BAGIAN 1 FULL + PETUNJUK PENERAPAN (POIN 1–4)
+
+Branch target: work/lmc-studio-dashboard-native
+
+====================================================================
+
+
+
+PETUNJUK PENERAPAN (POIN 1–4)
+
+--------------------------------------------------------------------
+
+1. SectionStudioFilterCard.kt
+
+   - Lokasi file: app/src/main/java/com/emark/app/ui/dashboard/SectionStudioFilterCard.kt
+
+   - Ganti seluruh isi file dengan kode pada bagian "1. SectionStudioFilterCard.kt".
+
+   - Sudah dilengkapi guard `!bitmap.isRecycled`, fallback teks saat preview belum siap, grid overlay toggle (`OVERLAY`), strip preset vertikal, slider parameter (`FILTER`, `WARMTH`, `CONTRAST`, `SATURATION`), serta bar tombol aksi (`ADJUST`, `PRESET`, `OVERLAY`, `CAPTURE`, `RESET`).
+
+   - Pastikan `studioPresets`, `StudioActionButton`, dan `R.drawable.ic_studio_*` sesuai dengan yang sudah ada di project.
+
+
+
+2. SectionImportXmlCard.kt
+
+   - Lokasi file: app/src/main/java/com/emark/app/ui/dashboard/SectionImportXmlCard.kt
+
+   - Ganti seluruh isi file dengan kode pada bagian "2. SectionImportXmlCard.kt".
+
+   - Menampilkan badge `02`, tombol pemicu `onImport`, 3 kartu metrik dari `LmcImportResult` (`totalParameters`, `recognized`, `skipped`), serta teks `status` dengan fallback jelas ketika belum ada file XML yang diimport.
+
+
+
+3. Helper Lifecycle Bitmap (MainActivity.kt)
+
+   - Tambahkan fungsi helper `recycleBitmapSafely` dan `clearStudioBitmaps` agar pelepasan memori bitmap di semua jalur (ganti frame, dashboard ditutup, aplikasi ke background, coroutine batal, dan Activity dihancurkan) konsisten.
+
+
+
+4. Observer Lifecycle ON_START / ON_STOP & LaunchedEffect Snapshot (MainActivity.kt)
+
+   - Ganti blok `LaunchedEffect(showLmcConfig, previewView)` lama dengan versi baru di bagian "4. Lifecycle Observer & Snapshot Loop".
+
+   - Perbaikan utama:
+
+     a. Tidak mengubah `layerType` `PreviewView` di dalam loop snapshot.
+
+     b. Mengecek guard `isAttachedToWindow`, `width > 0`, `height > 0`, `cameraInstance != null`, dan `!isCameraFlipAnimating`.
+
+     c. Berhenti & membersihkan bitmap saat `ON_STOP` (background) atau `!showLmcConfig` atau `onDispose` (Activity dihancurkan).
+
+     d. Tidak memakai `delay(60L)` untuk recycle; menggunakan flag `committedToState` agar bitmap yang gagal dipasang karena pembatalan coroutine tetap di-recycle dengan aman.
+
+
+
+====================================================================
+
+1. app/src/main/java/com/emark/app/ui/dashboard/SectionStudioFilterCard.kt
+
+====================================================================
+
+
+
+package com.emark.app.ui.dashboard
+
+
+
+import android.graphics.Bitmap
+
+import androidx.compose.foundation.Canvas
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+
+import androidx.compose.foundation.Image
+
+import androidx.compose.foundation.background
+
+import androidx.compose.foundation.border
+
+import androidx.compose.foundation.clickable
+
+import androidx.compose.foundation.layout.*
+
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+
+import androidx.compose.foundation.shape.CircleShape
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+
+import androidx.compose.material3.Slider
+
+import androidx.compose.material3.SliderDefaults
+
+import androidx.compose.material3.Text
+
+import androidx.compose.runtime.*
+
+import androidx.compose.ui.Alignment
+
+import androidx.compose.ui.Modifier
+
+import androidx.compose.ui.draw.clip
+
+import androidx.compose.ui.geometry.Offset
+
+import androidx.compose.ui.graphics.Color
+
+import androidx.compose.ui.graphics.asImageBitmap
+
+import androidx.compose.ui.layout.ContentScale
+
+import androidx.compose.ui.text.font.FontWeight
+
+import androidx.compose.ui.text.style.TextAlign
+
+import androidx.compose.ui.text.style.TextOverflow
+
+import androidx.compose.ui.unit.dp
+
+import androidx.compose.ui.unit.sp
+
+import com.emark.app.CameraFilterConfig
+
+import com.emark.app.R
+
+import com.emark.app.ui.theme.Neon
+
+import com.emark.app.ui.theme.NeonCard
+
+import com.emark.app.ui.theme.NeonText
+
+import kotlinx.coroutines.launch
+
+import java.util.Locale
+
+import kotlin.math.abs
+
+
+
+@OptIn(ExperimentalFoundationApi::class)
+
+@Composable
+
+internal fun SectionStudioFilterCard(
+
+    config: CameraFilterConfig,
+
+    livePreview: Bitmap?,
+
+    presetPreviews: Map<String, Bitmap>,
+
+    onChange: (CameraFilterConfig) -> Unit,
+
+    onCapture: () -> Unit,
+
+    modifier: Modifier = Modifier
+
+) {
+
+    val selectedPreset = studioPresets.firstOrNull {
+
+        it.key == config.preset &&
+
+            abs(it.intensity - config.intensity) < 0.015f &&
+
+            abs(it.warmth - config.warmth) < 0.015f &&
+
+            abs(it.contrast - config.contrast) < 0.015f &&
+
+            abs(it.saturation - config.saturation) < 0.015f
+
+    }
+
+
+
+    val previewRequester = remember { BringIntoViewRequester() }
+
+    val adjustmentRequester = remember { BringIntoViewRequester() }
+
+    val scope = rememberCoroutineScope()
+
+    var overlayVisible by remember { mutableStateOf(false) }
+
+
+
+    NeonCard(
+
+        glowColor = Neon.Pink,
+
+        modifier = modifier.fillMaxWidth(),
+
+        contentPadding = 10.dp
+
+    ) {
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+
+            // Header 01 STUDIO FILTER LIVE
+
+            Row(
+
+                modifier = Modifier.fillMaxWidth(),
+
+                verticalAlignment = Alignment.CenterVertically
+
+            ) {
+
+                Box(
+
+                    modifier = Modifier
+
+                        .clip(RoundedCornerShape(8.dp))
+
+                        .background(Neon.Pink.copy(alpha = 0.16f))
+
+                        .border(1.dp, Neon.Pink.copy(alpha = 0.65f), RoundedCornerShape(8.dp))
+
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+
+                ) {
+
+                    NeonText("01", Neon.Pink, 16.sp)
+
+                }
+
+                Spacer(Modifier.width(8.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+
+                    Text(
+
+                        text = "STUDIO FILTER LIVE",
+
+                        color = Color.White,
+
+                        fontWeight = FontWeight.Bold,
+
+                        fontSize = 13.sp,
+
+                        letterSpacing = 0.5.sp
+
+                    )
+
+                    Text(
+
+                        text = if (selectedPreset != null) "Preset: ${selectedPreset.title}" else "Custom Color Grading",
+
+                        color = Neon.TextMuted,
+
+                        fontSize = 10.sp
+
+                    )
+
+                }
+
+                Row(
+
+                    modifier = Modifier
+
+                        .clip(RoundedCornerShape(50))
+
+                        .background(Neon.Pink.copy(alpha = 0.14f))
+
+                        .border(1.dp, Neon.Pink.copy(alpha = 0.65f), RoundedCornerShape(50))
+
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+
+                    verticalAlignment = Alignment.CenterVertically,
+
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+
+                ) {
+
+                    Box(
+
+                        modifier = Modifier
+
+                            .size(6.dp)
+
+                            .clip(CircleShape)
+
+                            .background(Neon.Pink)
+
+                    )
+
+                    Text(
+
+                        text = "LIVE",
+
+                        color = Neon.Pink,
+
+                        fontSize = 9.sp,
+
+                        fontWeight = FontWeight.Bold
+
+                    )
+
+                }
+
+            }
+
+
+
+            // Area Preset Strip + Live Viewfinder
+
+            Row(
+
+                modifier = Modifier
+
+                    .fillMaxWidth()
+
+                    .bringIntoViewRequester(previewRequester),
+
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+
+                verticalAlignment = Alignment.CenterVertically
+
+            ) {
+
+                Column(
+
+                    modifier = Modifier
+
+                        .width(76.dp)
+
+                        .height(178.dp),
+
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+
+                ) {
+
+                    studioPresets.forEach { preset ->
+
+                        val selected = selectedPreset?.title == preset.title
+
+                        val thumbnail = presetPreviews[preset.title] ?: livePreview
+
+
+
+                        Box(
+
+                            modifier = Modifier
+
+                                .weight(1f)
+
+                                .fillMaxWidth()
+
+                                .clip(RoundedCornerShape(6.dp))
+
+                                .background(Neon.SurfaceDark)
+
+                                .border(
+
+                                    width = if (selected) 1.5.dp else 1.dp,
+
+                                    color = if (selected) Neon.Pink else Neon.BorderMuted,
+
+                                    shape = RoundedCornerShape(6.dp)
+
+                                )
+
+                                .clickable {
+
+                                    onChange(
+
+                                        config.copy(
+
+                                            preset = preset.key,
+
+                                            intensity = preset.intensity,
+
+                                            warmth = preset.warmth,
+
+                                            contrast = preset.contrast,
+
+                                            saturation = preset.saturation
+
+                                        )
+
+                                    )
+
+                                }
+
+                        ) {
+
+                            if (thumbnail != null && !thumbnail.isRecycled) {
+
+                                Image(
+
+                                    bitmap = thumbnail.asImageBitmap(),
+
+                                    contentDescription = "Preview preset ${preset.title}",
+
+                                    modifier = Modifier.fillMaxSize(),
+
+                                    contentScale = ContentScale.Crop
+
+                                )
+
+                            }
+
+                            Box(
+
+                                modifier = Modifier
+
+                                    .fillMaxWidth()
+
+                                    .align(Alignment.BottomCenter)
+
+                                    .background(Color.Black.copy(alpha = 0.62f))
+
+                                    .padding(horizontal = 3.dp, vertical = 1.dp),
+
+                                contentAlignment = Alignment.Center
+
+                            ) {
+
+                                Text(
+
+                                    text = preset.title,
+
+                                    color = if (selected) Neon.Pink else Color.White,
+
+                                    fontSize = 7.sp,
+
+                                    fontWeight = FontWeight.Bold,
+
+                                    maxLines = 1,
+
+                                    overflow = TextOverflow.Ellipsis
+
+                                )
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+
+
+                Box(
+
+                    modifier = Modifier
+
+                        .weight(1f)
+
+                        .height(178.dp)
+
+                        .clip(RoundedCornerShape(10.dp))
+
+                        .background(Neon.SurfaceDark)
+
+                        .border(1.dp, Neon.BorderMuted, RoundedCornerShape(10.dp))
+
+                ) {
+
+                    if (livePreview != null && !livePreview.isRecycled) {
+
+                        Image(
+
+                            bitmap = livePreview.asImageBitmap(),
+
+                            contentDescription = "Live preview kamera dengan filter aktif",
+
+                            modifier = Modifier.fillMaxSize(),
+
+                            contentScale = ContentScale.Crop
+
+                        )
+
+                    } else {
+
+                        Text(
+
+                            text = "MENUNGGU PREVIEW KAMERA",
+
+                            color = Neon.TextMuted,
+
+                            fontSize = 10.sp,
+
+                            fontWeight = FontWeight.Bold,
+
+                            textAlign = TextAlign.Center,
+
+                            modifier = Modifier
+
+                                .align(Alignment.Center)
+
+                                .padding(horizontal = 12.dp)
+
+                        )
+
+                    }
+
+
+
+                    if (overlayVisible) {
+
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+
+                            val strokeColor = Neon.Cyan.copy(alpha = 0.45f)
+
+                            val thirdW = size.width / 3f
+
+                            val thirdH = size.height / 3f
+
+                            drawLine(strokeColor, Offset(thirdW, 0f), Offset(thirdW, size.height), 1.dp.toPx())
+
+                            drawLine(strokeColor, Offset(thirdW * 2f, 0f), Offset(thirdW * 2f, size.height), 1.dp.toPx())
+
+                            drawLine(strokeColor, Offset(0f, thirdH), Offset(size.width, thirdH), 1.dp.toPx())
+
+                            drawLine(strokeColor, Offset(0f, thirdH * 2f), Offset(size.width, thirdH * 2f), 1.dp.toPx())
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+
+
+            // Panel Slider Adjustment
+
+            Column(
+
+                modifier = Modifier
+
+                    .fillMaxWidth()
+
+                    .bringIntoViewRequester(adjustmentRequester)
+
+                    .clip(RoundedCornerShape(10.dp))
+
+                    .background(Neon.SurfaceDark)
+
+                    .border(1.dp, Neon.BorderMuted, RoundedCornerShape(10.dp))
+
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+
+            ) {
+
+                StudioFilterSlider(
+
+                    label = "FILTER",
+
+                    value = config.intensity,
+
+                    valueRange = 0f..1f,
+
+                    accent = Neon.Pink
+
+                ) { onChange(config.copy(intensity = it)) }
+
+
+
+                StudioFilterSlider(
+
+                    label = "WARMTH",
+
+                    value = config.warmth,
+
+                    valueRange = -1f..1f,
+
+                    accent = Neon.Yellow
+
+                ) { onChange(config.copy(warmth = it)) }
+
+
+
+                StudioFilterSlider(
+
+                    label = "CONTRAST",
+
+                    value = config.contrast,
+
+                    valueRange = 0.5f..1.5f,
+
+                    accent = Neon.Cyan
+
+                ) { onChange(config.copy(contrast = it)) }
+
+
+
+                StudioFilterSlider(
+
+                    label = "SATURATION",
+
+                    value = config.saturation,
+
+                    valueRange = 0f..2f,
+
+                    accent = Neon.Purple
+
+                ) { onChange(config.copy(saturation = it)) }
+
+            }
+
+
+
+            // Action Buttons Bar
+
+            Row(
+
+                modifier = Modifier.fillMaxWidth(),
+
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+
+            ) {
+
+                StudioActionButton(
+
+                    label = "ADJUST",
+
+                    iconRes = R.drawable.ic_studio_adjust,
+
+                    modifier = Modifier.weight(1f)
+
+                ) {
+
+                    scope.launch { adjustmentRequester.bringIntoView() }
+
+                }
+
+
+
+                StudioActionButton(
+
+                    label = "PRESET",
+
+                    iconRes = R.drawable.ic_studio_preset,
+
+                    modifier = Modifier.weight(1f)
+
+                ) {
+
+                    scope.launch { previewRequester.bringIntoView() }
+
+                }
+
+
+
+                StudioActionButton(
+
+                    label = "OVERLAY",
+
+                    iconRes = R.drawable.ic_studio_overlay,
+
+                    modifier = Modifier.weight(1f)
+
+                ) {
+
+                    overlayVisible = !overlayVisible
+
+                }
+
+
+
+                StudioActionButton(
+
+                    label = "CAPTURE",
+
+                    iconRes = R.drawable.ic_studio_capture,
+
+                    modifier = Modifier.weight(1f),
+
+                    onClick = onCapture
+
+                )
+
+
+
+                StudioActionButton(
+
+                    label = "RESET",
+
+                    iconRes = R.drawable.ic_studio_reset,
+
+                    modifier = Modifier.weight(1f)
+
+                ) {
+
+                    onChange(CameraFilterConfig())
+
+                }
+
+            }
+
+        }
+
+    }
+
+}
+
+
+
+@Composable
+
+private fun StudioFilterSlider(
+
+    label: String,
+
+    value: Float,
+
+    valueRange: ClosedFloatingPointRange<Float>,
+
+    accent: Color,
+
+    onValueChange: (Float) -> Unit
+
+) {
+
+    Row(
+
+        modifier = Modifier.fillMaxWidth(),
+
+        verticalAlignment = Alignment.CenterVertically,
+
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+
+    ) {
+
+        Text(
+
+            text = label,
+
+            color = Neon.TextMuted,
+
+            fontSize = 9.sp,
+
+            fontWeight = FontWeight.Bold,
+
+            modifier = Modifier.width(68.dp)
+
+        )
+
+        Slider(
+
+            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
+
+            onValueChange = onValueChange,
+
+            valueRange = valueRange,
+
+            colors = SliderDefaults.colors(
+
+                thumbColor = accent,
+
+                activeTrackColor = accent,
+
+                inactiveTrackColor = Neon.CardBg2
+
+            ),
+
+            modifier = Modifier.weight(1f).height(28.dp)
+
+        )
+
+        Text(
+
+            text = String.format(Locale.US, "%.2f", value),
+
+            color = Color.White,
+
+            fontSize = 9.sp,
+
+            fontWeight = FontWeight.Bold,
+
+            textAlign = TextAlign.End,
+
+            modifier = Modifier.width(30.dp)
+
+        )
+
+    }
+
+}
+
+
+
+====================================================================
+
+2. app/src/main/java/com/emark/app/ui/dashboard/SectionImportXmlCard.kt
+
+====================================================================
+
+
+
+package com.emark.app.ui.dashboard
+
+
+
+import androidx.compose.foundation.background
+
+import androidx.compose.foundation.border
+
+import androidx.compose.foundation.clickable
+
+import androidx.compose.foundation.layout.*
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+
+import androidx.compose.material3.Text
+
+import androidx.compose.runtime.Composable
+
+import androidx.compose.ui.Alignment
+
+import androidx.compose.ui.Modifier
+
+import androidx.compose.ui.draw.clip
+
+import androidx.compose.ui.graphics.Color
+
+import androidx.compose.ui.text.font.FontWeight
+
+import androidx.compose.ui.unit.dp
+
+import androidx.compose.ui.unit.sp
+
+import com.emark.app.LmcImportResult
+
+import com.emark.app.ui.theme.Neon
+
+import com.emark.app.ui.theme.NeonCard
+
+import com.emark.app.ui.theme.NeonText
+
+
+
+@Composable
+
+internal fun SectionImportXmlCard(
+
+    metrics: LmcImportResult?,
+
+    status: String,
+
+    onImport: () -> Unit,
+
+    modifier: Modifier = Modifier
+
+) {
+
+    NeonCard(glowColor = Neon.Purple, modifier = modifier.fillMaxWidth()) {
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+
+            // Header 02 IMPORT XML LMC
+
+            Row(
+
+                modifier = Modifier.fillMaxWidth(),
+
+                verticalAlignment = Alignment.CenterVertically
+
+            ) {
+
+                Box(
+
+                    modifier = Modifier
+
+                        .clip(RoundedCornerShape(8.dp))
+
+                        .background(Neon.Purple.copy(alpha = 0.16f))
+
+                        .border(1.dp, Neon.Purple.copy(alpha = 0.65f), RoundedCornerShape(8.dp))
+
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+
+                ) {
+
+                    NeonText("02", Neon.Purple, 16.sp)
+
+                }
+
+                Spacer(Modifier.width(8.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+
+                    Text(
+
+                        text = "IMPORT XML LMC",
+
+                        color = Color.White,
+
+                        fontWeight = FontWeight.Bold,
+
+                        fontSize = 13.sp,
+
+                        letterSpacing = 0.5.sp
+
+                    )
+
+                    Text(
+
+                        text = "Parser Config & Arsip Parameter",
+
+                        color = Neon.TextMuted,
+
+                        fontSize = 10.sp
+
+                    )
+
+                }
+
+                Box(
+
+                    modifier = Modifier
+
+                        .clip(RoundedCornerShape(8.dp))
+
+                        .background(Neon.Purple.copy(alpha = 0.18f))
+
+                        .border(1.dp, Neon.Purple.copy(alpha = 0.7f), RoundedCornerShape(8.dp))
+
+                        .clickable(onClick = onImport)
+
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+
+                ) {
+
+                    Text(
+
+                        text = "PILIH XML",
+
+                        color = Color.White,
+
+                        fontSize = 9.sp,
+
+                        fontWeight = FontWeight.Bold
+
+                    )
+
+                }
+
+            }
+
+
+
+            // 3 Kartu Metrik XML
+
+            Row(
+
+                modifier = Modifier.fillMaxWidth(),
+
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+
+            ) {
+
+                XmlMetricTile(
+
+                    label = "TOTAL",
+
+                    value = metrics?.totalParameters?.toString() ?: "—",
+
+                    accent = Neon.Cyan,
+
+                    modifier = Modifier.weight(1f)
+
+                )
+
+                XmlMetricTile(
+
+                    label = "DITERAPKAN",
+
+                    value = metrics?.recognized?.toString() ?: "—",
+
+                    accent = Neon.Green,
+
+                    modifier = Modifier.weight(1f)
+
+                )
+
+                XmlMetricTile(
+
+                    label = "DILEWATI",
+
+                    value = metrics?.skipped?.toString() ?: "—",
+
+                    accent = Neon.Yellow,
+
+                    modifier = Modifier.weight(1f)
+
+                )
+
+            }
+
+
+
+            // Status / Diagnostik Parsing
+
+            Box(
+
+                modifier = Modifier
+
+                    .fillMaxWidth()
+
+                    .clip(RoundedCornerShape(8.dp))
+
+                    .background(Neon.SurfaceDark)
+
+                    .border(1.dp, Neon.BorderMuted, RoundedCornerShape(8.dp))
+
+                    .padding(horizontal = 10.dp, vertical = 8.dp)
+
+            ) {
+
+                Text(
+
+                    text = status.ifBlank { "Belum ada file XML diimport. Pilih file XML LMC untuk mulai membaca parameter." },
+
+                    color = if (status.isBlank()) Neon.TextMuted else Color.White.copy(alpha = 0.92f),
+
+                    fontSize = 10.sp,
+
+                    lineHeight = 14.sp
+
+                )
+
+            }
+
+        }
+
+    }
+
+}
+
+
+
+@Composable
+
+private fun XmlMetricTile(
+
+    label: String,
+
+    value: String,
+
+    accent: Color,
+
+    modifier: Modifier = Modifier
+
+) {
+
+    Column(
+
+        modifier = modifier
+
+            .clip(RoundedCornerShape(8.dp))
+
+            .background(Neon.SurfaceDark)
+
+            .border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(8.dp))
+
+            .padding(horizontal = 8.dp, vertical = 7.dp),
+
+        horizontalAlignment = Alignment.CenterHorizontally,
+
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+
+    ) {
+
+        Text(
+
+            text = value,
+
+            color = accent,
+
+            fontSize = 14.sp,
+
+            fontWeight = FontWeight.Black
+
+        )
+
+        Text(
+
+            text = label,
+
+            color = Neon.TextMuted,
+
+            fontSize = 8.sp,
+
+            fontWeight = FontWeight.Bold
+
+        )
+
+    }
+
+}
+
+
+
+====================================================================
+
+3. Helper Cleanup Bitmap (MainActivity.kt)
+
+====================================================================
+
+
+
+private fun recycleBitmapSafely(bitmap: Bitmap?) {
+
+    if (bitmap != null && !bitmap.isRecycled) {
+
+        bitmap.recycle()
+
+    }
+
+}
+
+
+
+private fun clearStudioBitmaps(
+
+    live: Bitmap?,
+
+    thumbs: Map<String, Bitmap>,
+
+    onCleared: (Bitmap?, Map<String, Bitmap>) -> Unit
+
+) {
+
+    recycleBitmapSafely(live)
+
+    thumbs.values.forEach { recycleBitmapSafely(it) }
+
+    onCleared(null, emptyMap())
+
+}
+
+
+
+====================================================================
+
+4. Lifecycle Observer & Snapshot Loop (MainActivity.kt)
+
+====================================================================
+
+
+
+val lifecycleOwner = LocalLifecycleOwner.current
+
+var isLifecycleStarted by remember {
+
+    mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+
+}
+
+
+
+DisposableEffect(lifecycleOwner) {
+
+    val observer = LifecycleEventObserver { _, event ->
+
+        when (event) {
+
+            Lifecycle.Event.ON_START -> isLifecycleStarted = true
+
+            Lifecycle.Event.ON_STOP -> isLifecycleStarted = false
+
+            else -> Unit
+
+        }
+
+    }
+
+    lifecycleOwner.lifecycle.addObserver(observer)
+
+    onDispose {
+
+        lifecycleOwner.lifecycle.removeObserver(observer)
+
+    }
+
+}
+
+
+
+var studioLivePreview by remember { mutableStateOf<Bitmap?>(null) }
+
+var studioPresetPreviews by remember { mutableStateOf<Map<String, Bitmap>>(emptyMap()) }
+
+val latestStudioFilter by rememberUpdatedState(cameraFilter)
+
+
+
+DisposableEffect(Unit) {
+
+    onDispose {
+
+        clearStudioBitmaps(
+
+            live = studioLivePreview,
+
+            thumbs = studioPresetPreviews
+
+        ) { clearedLive, clearedThumbs ->
+
+            studioLivePreview = clearedLive
+
+            studioPresetPreviews = clearedThumbs
+
+        }
+
+    }
+
+}
+
+
+
+LaunchedEffect(showLmcConfig, isLifecycleStarted, previewView, cameraBindVersion, cameraFilter) {
+
+    val shouldRunSnapshot = showLmcConfig &&
+
+        isLifecycleStarted &&
+
+        granted &&
+
+        !isCameraFlipAnimating &&
+
+        cameraInstance != null
+
+
+
+    if (!shouldRunSnapshot) {
+
+        if (!showLmcConfig || !isLifecycleStarted) {
+
+            clearStudioBitmaps(
+
+                live = studioLivePreview,
+
+                thumbs = studioPresetPreviews
+
+            ) { clearedLive, clearedThumbs ->
+
+                studioLivePreview = clearedLive
+
+                studioPresetPreviews = clearedThumbs
+
+            }
+
+        }
+
+        return@LaunchedEffect
+
+    }
+
+
+
+    delay(100L)
+
+
+
+    while (isActive) {
+
+        val readyForSnapshot = previewView.isAttachedToWindow &&
+
+            previewView.width > 0 &&
+
+            previewView.height > 0 &&
+
+            cameraInstance != null &&
+
+            !isCameraFlipAnimating
+
+
+
+        if (readyForSnapshot) {
+
+            val source = runCatching { previewView.bitmap }.getOrNull()
+
+            if (source != null && !source.isRecycled) {
+
+                var live: Bitmap? = null
+
+                var thumbs: Map<String, Bitmap> = emptyMap()
+
+                var committedToState = false
+
+
+
+                try {
+
+                    val activeFilter = latestStudioFilter
+
+                    val generated = withContext(Dispatchers.Default) {
+
+                        val builtLive = createStudioPreviewBitmap(
+
+                            source,
+
+                            activeFilter,
+
+                            540,
+
+                            360
+
+                        )
+
+                        val builtThumbs = studioPreviewPresetConfigs.associate { (title, presetConfig) ->
+
+                            title to createStudioPreviewBitmap(
+
+                                source,
+
+                                presetConfig,
+
+                                144,
+
+                                96
+
+                            )
+
+                        }
+
+                        builtLive to builtThumbs
+
+                    }
+
+
+
+                    live = generated.first
+
+                    thumbs = generated.second
+
+
+
+                    val oldLive = studioLivePreview
+
+                    val oldThumbs = studioPresetPreviews
+
+
+
+                    studioLivePreview = live
+
+                    studioPresetPreviews = thumbs
+
+                    committedToState = true
+
+
+
+                    if (oldLive !== live) {
+
+                        recycleBitmapSafely(oldLive)
+
+                    }
+
+                    oldThumbs.forEach { (key, oldThumb) ->
+
+                        if (thumbs[key] !== oldThumb) {
+
+                            recycleBitmapSafely(oldThumb)
+
+                        }
+
+                    }
+
+                } finally {
+
+                    recycleBitmapSafely(source)
+
+                    if (!committedToState) {
+
+                        recycleBitmapSafely(live)
+
+                        thumbs.values.forEach { recycleBitmapSafely(it) }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+
+
+        delay(220L)
+
+    }
+
+}
+
+
+
+====================================================================
+
+LMC STUDIO DASHBOARD — BAGIAN 2 FULL + PETUNJUK PENERAPAN (POIN 1–4)
+
+Branch target: work/lmc-studio-dashboard-native
+
+====================================================================
+
+
+
+PETUNJUK PENERAPAN (POIN 1–4)
+
+--------------------------------------------------------------------
+
+1. SectionCameraDiagCard.kt
+
+   - Lokasi file: app/src/main/java/com/emark/app/ui/dashboard/SectionCameraDiagCard.kt
+
+   - Ganti seluruh isi file dengan kode pada bagian "1. SectionCameraDiagCard.kt" di bawah.
+
+   - Pastikan import `Neon`, `NeonCard`, dan `NeonText` sudah sesuai dengan package `com.emark.app.ui.theme`.
+
+   - Kartu ini membaca string diagnostik asli dari `camera2DiagnosticState.value` dan menyorot ID kamera yang terdeteksi pada pola "Aktif: ID <id>".
+
+
+
+2. SectionZoomDialCard.kt
+
+   - Lokasi file: app/src/main/java/com/emark/app/ui/dashboard/SectionZoomDialCard.kt
+
+   - Ganti seluruh isi file dengan kode pada bagian "2. SectionZoomDialCard.kt" di bawah.
+
+   - Perhatikan parameter baru `onZoomChange: (Float) -> Unit` agar rotary dial, kartu lensa, slider, tombol -/+, dan preset skala zoom bersifat interaktif (tidak read-only lagi).
+
+   - Pastikan `LmcSampleData.zoomLenses` sudah tersedia atau sesuaikan dengan daftar lensa yang ada di project.
+
+
+
+3. LmcStudioDashboardScreen.kt
+
+   - Lokasi file: app/src/main/java/com/emark/app/ui/dashboard/LmcStudioDashboardScreen.kt
+
+   - Tambahkan parameter `onZoomChange: (Float) -> Unit` pada fungsi `LmcStudioDashboardScreen`.
+
+   - Teruskan `onZoomChange = onZoomChange` ke pemanggilan `SectionZoomDialCard(...)`.
+
+   - Pastikan badge `◎` memiliki `.clip(CircleShape)` sebelum `.background(Neon.SurfaceDark)` agar tepi dalamnya bulat rapi.
+
+
+
+4. MainActivity.kt (Wiring `onZoomChange`)
+
+   - Cari blok `if (showLmcConfig) { LmcStudioDashboardScreen(...) }` di `MainActivity.kt`.
+
+   - Tambahkan perhitungan `safeMin` / `safeMax` dan callback `onZoomChange` yang meng-update `zoomRatioStateHolder.floatValue`.
+
+   - Setelah perubahan diterapkan, lakukan pengecekan `git diff` sebelum melakukan commit/push.
+
+
+
+====================================================================
+
+1. app/src/main/java/com/emark/app/ui/dashboard/SectionCameraDiagCard.kt
+
+====================================================================
+
+
+
+package com.emark.app.ui.dashboard
+
+
+
+import androidx.compose.foundation.Canvas
+
+import androidx.compose.foundation.background
+
+import androidx.compose.foundation.border
+
+import androidx.compose.foundation.layout.*
+
+import androidx.compose.foundation.shape.CircleShape
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+
+import androidx.compose.material.icons.Icons
+
+import androidx.compose.material.icons.rounded.CameraAlt
+
+import androidx.compose.material.icons.rounded.Memory
+
+import androidx.compose.material3.Icon
+
+import androidx.compose.material3.Text
+
+import androidx.compose.runtime.Composable
+
+import androidx.compose.runtime.remember
+
+import androidx.compose.ui.Alignment
+
+import androidx.compose.ui.Modifier
+
+import androidx.compose.ui.draw.clip
+
+import androidx.compose.ui.geometry.Offset
+
+import androidx.compose.ui.graphics.Brush
+
+import androidx.compose.ui.graphics.Color
+
+import androidx.compose.ui.text.font.FontWeight
+
+import androidx.compose.ui.text.style.TextOverflow
+
+import androidx.compose.ui.unit.dp
+
+import androidx.compose.ui.unit.sp
+
+import com.emark.app.ui.theme.Neon
+
+import com.emark.app.ui.theme.NeonCard
+
+import com.emark.app.ui.theme.NeonText
+
+
+
+private data class CameraSlotItem(
+
+    val id: String,
+
+    val label: String,
+
+    val role: String,
+
+    val active: Boolean,
+
+    val accent: Color
+
+)
+
+
+
+@Composable
+
+internal fun SectionCameraDiagCard(
+
+    diagnostic: String,
+
+    modifier: Modifier = Modifier
+
+) {
+
+    val activeIdMatch = remember(diagnostic) {
+
+        Regex("""Aktif:\s*ID\s*([^\s),]+)""", RegexOption.IGNORE_CASE)
+
+            .find(diagnostic)
+
+            ?.groupValues
+
+            ?.getOrNull(1)
+
+            ?.trim()
+
+    }
+
+
+
+    val slots = remember(diagnostic, activeIdMatch) {
+
+        val baseSlots = listOf(
+
+            CameraSlotItem("0", "CAM 0", "Main Wide", false, Neon.Cyan),
+
+            CameraSlotItem("1", "CAM 1", "Ultra Wide", false, Neon.Pink),
+
+            CameraSlotItem("4", "CAM 4", "Tele / Macro", false, Neon.Purple),
+
+            CameraSlotItem("5", "CAM 5", "Front Sensor", false, Neon.Yellow)
+
+        )
+
+        if (activeIdMatch.isNullOrBlank()) {
+
+            baseSlots.mapIndexed { idx, item -> item.copy(active = idx == 0) }
+
+        } else {
+
+            val matchedAny = baseSlots.any { it.id.equals(activeIdMatch, ignoreCase = true) }
+
+            if (matchedAny) {
+
+                baseSlots.map { item ->
+
+                    item.copy(active = item.id.equals(activeIdMatch, ignoreCase = true))
+
+                }
+
+            } else {
+
+                listOf(
+
+                    CameraSlotItem(
+
+                        id = activeIdMatch,
+
+                        label = "CAM $activeIdMatch",
+
+                        role = "Active Slot",
+
+                        active = true,
+
+                        accent = Neon.Cyan
+
+                    )
+
+                ) + baseSlots.take(3)
+
+            }
+
+        }
+
+    }
+
+
+
+    val summaryText = remember(diagnostic) {
+
+        diagnostic.ifBlank { "Menunggu status Camera2 runtime..." }
+
+    }
+
+
+
+    NeonCard(glowColor = Neon.Cyan, modifier = modifier.fillMaxWidth()) {
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+
+            // Header 03 DIAGNOSTIK KAMERA2
+
+            Row(
+
+                modifier = Modifier.fillMaxWidth(),
+
+                verticalAlignment = Alignment.CenterVertically
+
+            ) {
+
+                Box(
+
+                    modifier = Modifier
+
+                        .clip(RoundedCornerShape(8.dp))
+
+                        .background(Neon.Cyan.copy(alpha = 0.16f))
+
+                        .border(1.dp, Neon.Cyan.copy(alpha = 0.65f), RoundedCornerShape(8.dp))
+
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+
+                ) {
+
+                    NeonText("03", Neon.Cyan, 16.sp)
+
+                }
+
+                Spacer(Modifier.width(8.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+
+                    Text(
+
+                        text = "DIAGNOSTIK KAMERA2",
+
+                        color = Color.White,
+
+                        fontWeight = FontWeight.Bold,
+
+                        fontSize = 13.sp,
+
+                        letterSpacing = 0.5.sp
+
+                    )
+
+                    Text(
+
+                        text = "Hardware Topology & Pipeline Status",
+
+                        color = Neon.TextMuted,
+
+                        fontSize = 10.sp
+
+                    )
+
+                }
+
+                Box(
+
+                    modifier = Modifier
+
+                        .clip(RoundedCornerShape(50))
+
+                        .background(Neon.Green.copy(alpha = 0.14f))
+
+                        .border(1.dp, Neon.Green.copy(alpha = 0.6f), RoundedCornerShape(50))
+
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+
+                ) {
+
+                    Text(
+
+                        text = if (activeIdMatch != null) "ID $activeIdMatch" else "HAL",
+
+                        color = Neon.Green,
+
+                        fontSize = 9.sp,
+
+                        fontWeight = FontWeight.Bold
+
+                    )
+
+                }
+
+            }
+
+
+
+            // Topologi Node + Camera2 API + Daftar Camera ID
+
+            Row(
+
+                modifier = Modifier
+
+                    .fillMaxWidth()
+
+                    .clip(RoundedCornerShape(12.dp))
+
+                    .background(Neon.SurfaceDark)
+
+                    .border(1.dp, Neon.BorderMuted, RoundedCornerShape(12.dp))
+
+                    .padding(10.dp),
+
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+
+                verticalAlignment = Alignment.CenterVertically
+
+            ) {
+
+                // Kolom kiri: Node CAM + Garis Koneksi ke Camera2 API
+
+                Box(
+
+                    modifier = Modifier
+
+                        .weight(1.15f)
+
+                        .height(156.dp)
+
+                ) {
+
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+
+                        val hubX = size.width * 0.82f
+
+                        val hubY = size.height * 0.5f
+
+                        val rowStep = size.height / 4f
+
+                        val startX = size.width * 0.36f
+
+
+
+                        slots.take(4).forEachIndexed { idx, slot ->
+
+                            val nodeY = rowStep * idx + rowStep * 0.5f
+
+                            val lineColor = if (slot.active) {
+
+                                slot.accent.copy(alpha = 0.85f)
+
+                            } else {
+
+                                Color.White.copy(alpha = 0.18f)
+
+                            }
+
+                            drawLine(
+
+                                color = lineColor,
+
+                                start = Offset(startX, nodeY),
+
+                                end = Offset(hubX, hubY),
+
+                                strokeWidth = if (slot.active) 2.2.dp.toPx() else 1.2.dp.toPx()
+
+                            )
+
+                        }
+
+                    }
+
+
+
+                    Column(
+
+                        modifier = Modifier
+
+                            .align(Alignment.CenterStart)
+
+                            .fillMaxHeight(),
+
+                        verticalArrangement = Arrangement.SpaceBetween
+
+                    ) {
+
+                        slots.take(4).forEach { slot ->
+
+                            Row(
+
+                                modifier = Modifier
+
+                                    .clip(RoundedCornerShape(8.dp))
+
+                                    .background(
+
+                                        if (slot.active) slot.accent.copy(alpha = 0.16f)
+
+                                        else Neon.CardBg2.copy(alpha = 0.7f)
+
+                                    )
+
+                                    .border(
+
+                                        width = if (slot.active) 1.2.dp else 1.dp,
+
+                                        color = if (slot.active) slot.accent else Neon.BorderMuted,
+
+                                        shape = RoundedCornerShape(8.dp)
+
+                                    )
+
+                                    .padding(horizontal = 7.dp, vertical = 4.dp),
+
+                                verticalAlignment = Alignment.CenterVertically,
+
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+
+                            ) {
+
+                                Icon(
+
+                                    imageVector = Icons.Rounded.CameraAlt,
+
+                                    contentDescription = null,
+
+                                    tint = if (slot.active) slot.accent else Neon.TextMuted,
+
+                                    modifier = Modifier.size(11.dp)
+
+                                )
+
+                                Text(
+
+                                    text = slot.label,
+
+                                    color = if (slot.active) Color.White else Neon.TextMuted,
+
+                                    fontSize = 9.sp,
+
+                                    fontWeight = FontWeight.Bold,
+
+                                    maxLines = 1
+
+                                )
+
+                            }
+
+                        }
+
+                    }
+
+
+
+                    // Hub Camera2 API di sisi kanan topologi
+
+                    Column(
+
+                        modifier = Modifier
+
+                            .align(Alignment.CenterEnd)
+
+                            .width(72.dp)
+
+                            .clip(RoundedCornerShape(10.dp))
+
+                            .background(
+
+                                Brush.verticalGradient(
+
+                                    listOf(Neon.Cyan.copy(alpha = 0.22f), Neon.Purple.copy(alpha = 0.18f))
+
+                                )
+
+                            )
+
+                            .border(1.dp, Neon.Cyan.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
+
+                            .padding(horizontal = 6.dp, vertical = 10.dp),
+
+                        horizontalAlignment = Alignment.CenterHorizontally,
+
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+
+                    ) {
+
+                        Icon(
+
+                            imageVector = Icons.Rounded.Memory,
+
+                            contentDescription = null,
+
+                            tint = Neon.Cyan,
+
+                            modifier = Modifier.size(16.dp)
+
+                        )
+
+                        Text(
+
+                            text = "Camera2",
+
+                            color = Color.White,
+
+                            fontSize = 10.sp,
+
+                            fontWeight = FontWeight.Bold,
+
+                            maxLines = 1
+
+                        )
+
+                        Text(
+
+                            text = "API HAL",
+
+                            color = Neon.Cyan,
+
+                            fontSize = 8.sp,
+
+                            fontWeight = FontWeight.Bold,
+
+                            maxLines = 1
+
+                        )
+
+                    }
+
+                }
+
+
+
+                // Kolom kanan: Status per Camera ID
+
+                Column(
+
+                    modifier = Modifier.weight(1f),
+
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+
+                ) {
+
+                    slots.take(4).forEach { slot ->
+
+                        val statusColor = if (slot.active) Neon.Green else Neon.TextMuted
+
+                        Row(
+
+                            modifier = Modifier
+
+                                .fillMaxWidth()
+
+                                .clip(RoundedCornerShape(8.dp))
+
+                                .background(
+
+                                    if (slot.active) Neon.Green.copy(alpha = 0.08f)
+
+                                    else Neon.CardBg2.copy(alpha = 0.55f)
+
+                                )
+
+                                .border(
+
+                                    width = 1.dp,
+
+                                    color = if (slot.active) Neon.Green.copy(alpha = 0.45f) else Neon.BorderMuted,
+
+                                    shape = RoundedCornerShape(8.dp)
+
+                                )
+
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
+
+                            verticalAlignment = Alignment.CenterVertically,
+
+                            horizontalArrangement = Arrangement.SpaceBetween
+
+                        ) {
+
+                            Column(modifier = Modifier.weight(1f)) {
+
+                                Text(
+
+                                    text = "Camera ID ${slot.id}",
+
+                                    color = Color.White,
+
+                                    fontSize = 10.sp,
+
+                                    fontWeight = FontWeight.Bold,
+
+                                    maxLines = 1,
+
+                                    overflow = TextOverflow.Ellipsis
+
+                                )
+
+                                Text(
+
+                                    text = slot.role,
+
+                                    color = Neon.TextMuted,
+
+                                    fontSize = 8.sp,
+
+                                    maxLines = 1,
+
+                                    overflow = TextOverflow.Ellipsis
+
+                                )
+
+                            }
+
+                            Row(
+
+                                verticalAlignment = Alignment.CenterVertically,
+
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+
+                            ) {
+
+                                Box(
+
+                                    modifier = Modifier
+
+                                        .size(6.dp)
+
+                                        .clip(CircleShape)
+
+                                        .background(statusColor)
+
+                                )
+
+                                Text(
+
+                                    text = if (slot.active) "Aktif" else "Standby",
+
+                                    color = statusColor,
+
+                                    fontSize = 9.sp,
+
+                                    fontWeight = FontWeight.Bold
+
+                                )
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+
+
+            // Ringkasan diagnostik asli dari camera2DiagnosticState.value
+
+            Box(
+
+                modifier = Modifier
+
+                    .fillMaxWidth()
+
+                    .clip(RoundedCornerShape(8.dp))
+
+                    .background(Neon.CardBg2.copy(alpha = 0.65f))
+
+                    .border(1.dp, Neon.BorderMuted, RoundedCornerShape(8.dp))
+
+                    .padding(horizontal = 10.dp, vertical = 7.dp)
+
+            ) {
+
+                Text(
+
+                    text = summaryText,
+
+                    color = Color.White.copy(alpha = 0.9f),
+
+                    fontSize = 10.sp,
+
+                    lineHeight = 14.sp
+
+                )
+
+            }
+
+        }
+
+    }
+
+}
+
+
+
+====================================================================
+
+2. app/src/main/java/com/emark/app/ui/dashboard/SectionZoomDialCard.kt
+
+====================================================================
+
+
+
+package com.emark.app.ui.dashboard
+
+
+
+import androidx.compose.foundation.Canvas
+
+import androidx.compose.foundation.background
+
+import androidx.compose.foundation.border
+
+import androidx.compose.foundation.clickable
+
+import androidx.compose.foundation.gestures.detectDragGestures
+
+import androidx.compose.foundation.layout.*
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+
+import androidx.compose.material.icons.Icons
+
+import androidx.compose.material.icons.rounded.Add
+
+import androidx.compose.material.icons.rounded.CheckCircle
+
+import androidx.compose.material.icons.rounded.GpsFixed
+
+import androidx.compose.material.icons.rounded.Remove
+
+import androidx.compose.material.icons.rounded.Visibility
+
+import androidx.compose.material3.Icon
+
+import androidx.compose.material3.Slider
+
+import androidx.compose.material3.SliderDefaults
+
+import androidx.compose.material3.Text
+
+import androidx.compose.runtime.*
+
+import androidx.compose.ui.Alignment
+
+import androidx.compose.ui.Modifier
+
+import androidx.compose.ui.draw.clip
+
+import androidx.compose.ui.geometry.Offset
+
+import androidx.compose.ui.graphics.Brush
+
+import androidx.compose.ui.graphics.Color
+
+import androidx.compose.ui.graphics.StrokeCap
+
+import androidx.compose.ui.graphics.drawscope.Stroke
+
+import androidx.compose.ui.input.pointer.pointerInput
+
+import androidx.compose.ui.text.font.FontWeight
+
+import androidx.compose.ui.text.style.TextOverflow
+
+import androidx.compose.ui.unit.dp
+
+import androidx.compose.ui.unit.sp
+
+import com.emark.app.ui.theme.Neon
+
+import com.emark.app.ui.theme.NeonCard
+
+import com.emark.app.ui.theme.NeonText
+
+import java.util.Locale
+
+import kotlin.math.abs
+
+import kotlin.math.cos
+
+import kotlin.math.sin
+
+
+
+@Composable
+
+internal fun SectionZoomDialCard(
+
+    zoom: Float,
+
+    minZoom: Float,
+
+    maxZoom: Float,
+
+    onZoomChange: (Float) -> Unit,
+
+    modifier: Modifier = Modifier
+
+) {
+
+    val safeMin = minZoom.coerceAtLeast(0.1f)
+
+    val safeMax = maxZoom.coerceAtLeast(safeMin + 0.1f)
+
+    val clampedZoom = zoom.coerceIn(safeMin, safeMax)
+
+    val latestOnZoomChange by rememberUpdatedState(onZoomChange)
+
+    val latestClampedZoom by rememberUpdatedState(clampedZoom)
+
+
+
+    fun commitZoom(target: Float) {
+
+        val next = target.coerceIn(safeMin, safeMax)
+
+        if (abs(next - latestClampedZoom) > 0.00
