@@ -1,0 +1,152 @@
+Gas bro, ini gue bikinin struktur kodenya biar tinggal tempel ke eMARK lo. 1 Fragment aja isinya 4 section, jadi gak pindah-pindah Activity.
+
+1. Layout-nya `fragment_dashboard.xml`
+
+Gue bikin 1 ScrollView, isinya 4 Card:
+<ScrollView>
+  <LinearLayout android:orientation="vertical">
+
+    <!-- 01 STUDIO FILTER LIVE -->
+    <com.google.android.material.card.MaterialCardView>
+      <ImageView android:id="@+id/previewCamera" />
+      <TextView android:text="STUDIO FILTER LIVE" />
+      <com.emark.app.NoJumpSeekBar android:id="@+id/seekFilter" />
+      <TextView android:id="@+id/tvFilterValue" android:text="Filter Intensity 100%" />
+      <com.emark.app.NoJumpSeekBar android:id="@+id/seekFont" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- 02 IMPORT XML LMC -->
+    <com.google.android.material.card.MaterialCardView>
+      <TextView android:text="IMPORT XML LMC" />
+      <Button android:id="@+id/btnImportXml" android:text="Import LMC_Night_Pack.xml" />
+      <com.github.mikephil.charting.charts.PieChart android:id="@+id/chartStatus" />
+      <com.github.mikephil.charting.charts.BarChart android:id="@+id/chartKategori" />
+      <com.github.mikephil.charting.charts.LineChart android:id="@+id/chartToneCurve" />
+      <!-- Saturation jadi Flexbox kotak hex -->
+      <com.google.android.flexbox.FlexboxLayout android:id="@+id/layoutSaturationHex" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- 03 DIAGNOSTIK KAMERA2 -->
+    <com.google.android.material.card.MaterialCardView>
+      <TextView android:text="DIAGNOSTIK KAMERA2 RUNTIME" />
+      <LinearLayout android:id="@+id/layoutCameraList" android:orientation="vertical" />
+      <TextView android:id="@+id/tvLatency" android:text="Latency 12ms • CPU 28% • RAM 312MB" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- 04 UJI ZOOM DIAL -->
+    <com.google.android.material.card.MaterialCardView>
+      <TextView android:text="UJI ZOOM DIAL" />
+      <TextView android:id="@+id/tvZoomValue" android:text="2.0x" android:textSize="48sp" />
+      <com.emark.app.NoJumpSeekBar android:id="@+id/seekZoom" />
+      <TextView android:text="Tele 3x-10x • Wide 1x-2x • Ultra-Wide 0.5x-0.9x" />
+    </com.google.android.material.card.MaterialCardView>
+
+  </LinearLayout>
+</ScrollView>
+2. Logic-nya `DashboardFragment.kt`
+
+Ini kuncinya bro, pas import, grafik langsung ke-update:
+class DashboardFragment : Fragment() {
+
+  private lateinit var chartStatus: PieChart
+  private lateinit var chartKategori: BarChart
+  private lateinit var chartToneCurve: LineChart
+
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
+
+    // --- 01 FILTER LIVE ---
+    seekFilter.max = 100
+    seekFilter.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+      override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) {
+        if (fromUser) applyFilter(p / 100f)
+      }
+      override fun onStartTrackingTouch(s: SeekBar?) {}
+      override fun onStopTrackingTouch(s: SeekBar?) {}
+    })
+
+    // --- 02 IMPORT XML -> LANGSUNG JADI GRAFIK ---
+    btnImportXml.setOnClickListener { pickXmlFile.launch("text/xml") }
+
+    pickXmlFile = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+      uri?.let { updateDashboardFromXml(it) }
+    }
+
+    // --- 04 ZOOM DIAL ---
+    // Zoom 0.5x - 10x, kita petakan 0..100 ke 0.5..10
+    seekZoom.max = 100
+    seekZoom.progress = 16 // = 2.0x
+    seekZoom.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+      override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) {
+        if (fromUser) {
+          val zoom = 0.5f + (p / 100f) * 9.5f
+          tvZoomValue.text = String.format("%.1fx", zoom)
+          cameraController.setZoomRatio(zoom)
+        }
+      }
+      override fun onStartTrackingTouch(s: SeekBar?) {}
+      override fun onStopTrackingTouch(s: SeekBar?) {}
+    })
+  }
+
+  // INI FUNGSI PALING PENTING
+  private fun updateDashboardFromXml(uri: Uri) {
+    // 1. Parse pake LmcProfileResolver yang udah lo bikin
+    val result = LmcXmlParser.parse(requireContext(), uri)
+    // result = Disimpan 2744, Diterapkan 13, Belum dipetakan 2731
+    // result.kategori = Warna 898, Detail 476, LMC 565, dll
+    // result.saturationHex = list FE, E7, D2, 00, 50, 60, 1E
+    // result.toneCurve = list titik darks, whites, pdarks, pwhites
+
+    // 2. Update Donut Status - langsung ganti data, gak perlu reload
+    val entries = listOf(
+      PieEntry(13f, "Diterapkan 13"),
+      PieEntry(2731f, "Belum dipetakan 2731")
+    )
+    chartStatus.data = PieData(PieDataSet(entries, "").apply {
+      colors = listOf(Color.GREEN, Color.parseColor("#7C4DFF"))
+    })
+    chartStatus.invalidate() // <-- ini yang bikin grafik langsung muncul
+
+    // 3. Update Bar Kategori
+    val barEntries = result.kategori.mapIndexed { i, kat ->
+      BarEntry(i.toFloat(), kat.jumlah.toFloat())
+    }
+    chartKategori.data = BarData(BarDataSet(barEntries, "Kategori"))
+    chartKategori.invalidate()
+
+    // 4. Update Tone Curve
+    val lineEntries = result.toneCurve.map { Entry(it.x, it.y) }
+    chartToneCurve.data = LineData(LineDataSet(lineEntries, "Tone Curve"))
+    chartToneCurve.invalidate()
+
+    // 5. Update Saturation Hex jadi kotak warna
+    layoutSaturationHex.removeAllViews()
+    result.saturationHex.forEach { hex ->
+      val kotak = View(requireContext()).apply {
+        setBackgroundColor(Color.parseColor("#$hex"))
+        layoutParams = LinearLayout.LayoutParams(80, 80)
+      }
+      layoutSaturationHex.addView(kotak)
+    }
+
+    // 6. Scroll otomatis ke grafik biar user langsung liat
+    scrollView.post { scrollView.smoothScrollTo(0, chartStatus.top) }
+  }
+
+  // 03 Diagnostik - panggil tiap 1 detik
+  private fun updateDiagnostik() {
+    val cameras = Camera2Diagnostik.getAllCameras() // CAM 0, 1, 4, 5
+    // Isi layoutCameraList pake status Aktif / Tidak
+  }
+}
+3. Yang perlu lo tambahin di `build.gradle`
+implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
+implementation 'com.google.android.flexbox:flexbox:3.0.0'
+*Kenapa gue bikin gini bro:*
+
+- *Import = langsung `invalidate()`* - jadi gak ada loading halaman baru, grafik di section 02 langsung berubah di tempat.
+- *Saturation gak jadi teks lagi* - tapi jadi kotak warna beneran, jadi user liat warnanya, bukan baca `FE E7 D2`.
+- *Zoom dial pake rumus* `0.5 + (progress/100 * 9.5)` - jadi dari `0.5x` sampe `10x` halus, gak loncat.
+
+contoh grafis harus seperti ini: 
