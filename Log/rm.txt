@@ -1,0 +1,605 @@
+eShare diagnostic report
+App: com.eshare.app
+Device: realme RMX3933
+Android: 16 (SDK 36)
+Generated: 2026-12-22 17:06:03
+
+=== EVENT LOG ===
+[2026-12-22 16:34:33.369] [app] Diagnostic journal initialized
+[2026-12-22 16:38:27.500] [session] Persistent socket session started
+[2026-12-22 16:38:27.611] [receive] Batch header received id=a9dea65d-7d09-4ad8-b782-71074c0d5e54 files=1
+[2026-12-22 16:38:27.612] [receive] Incoming file started size=30252 mime=application/zip
+[2026-12-22 16:38:27.696] [receive] File persisted successfully size=30252 mime=application/zip
+[2026-12-22 16:38:27.697] [ack] ACK sent id=a9dea65d-7d09-4ad8-b782-71074c0d5e54 files=1 bytes=30252 success=true
+[2026-12-22 16:38:27.698] [receive] Batch persisted count=1 bytes=30252
+[2026-12-22 16:39:07.386] [reader-failed] Session reader failed; socket will close
+java.net.SocketException: Software caused connection abort
+  at java.net.SocketInputStream.socketRead0(Native Method)
+  at java.net.SocketInputStream.socketRead(SocketInputStream.java:118)
+  at java.net.SocketInputStream.read(SocketInputStream.java:173)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.fill(BufferedInputStream.java:239)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:279)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.readFully(DataInputStream.java:203)
+  at java.io.DataInputStream.readUnsignedShort(DataInputStream.java:346)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:591)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:566)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:166)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:39:07.388] [socket-close] Closing session socket
+java.net.SocketException: Software caused connection abort
+  at java.net.SocketInputStream.socketRead0(Native Method)
+  at java.net.SocketInputStream.socketRead(SocketInputStream.java:118)
+  at java.net.SocketInputStream.read(SocketInputStream.java:173)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.fill(BufferedInputStream.java:239)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:279)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.readFully(DataInputStream.java:203)
+  at java.io.DataInputStream.readUnsignedShort(DataInputStream.java:346)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:591)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:566)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:166)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:39:07.391] [disconnect] Sharing session disconnected
+java.net.SocketException: Software caused connection abort
+  at java.net.SocketInputStream.socketRead0(Native Method)
+  at java.net.SocketInputStream.socketRead(SocketInputStream.java:118)
+  at java.net.SocketInputStream.read(SocketInputStream.java:173)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.fill(BufferedInputStream.java:239)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:279)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.readFully(DataInputStream.java:203)
+  at java.io.DataInputStream.readUnsignedShort(DataInputStream.java:346)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:591)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:566)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:166)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+    [2026-12-22 16:46:04.078] [app] Diagnostic journal initialized
+[2026-12-22 16:46:57.607] [session] Persistent socket session started
+[2026-12-22 16:46:57.653] [receive] Batch header received id=bec9314b-b6bc-4d3c-8285-901d5cd39d2c files=1
+[2026-12-22 16:46:57.654] [receive] Incoming file started size=1298 mime=
+[2026-12-22 16:46:57.785] [receive] File persisted successfully size=1298 mime=
+[2026-12-22 16:46:57.786] [ack] ACK sent id=bec9314b-b6bc-4d3c-8285-901d5cd39d2c files=1 bytes=1298 success=true
+[2026-12-22 16:46:57.787] [receive] Batch persisted count=1 bytes=1298
+[2026-12-22 16:47:24.664] [send] Batch started id=d31e894d-2b5e-4260-b1d2-ceac6788129d files=1 bytes=2946846
+[2026-12-22 16:47:25.110] [send] Payload flushed id=d31e894d-2b5e-4260-b1d2-ceac6788129d files=1; waiting for ACK
+[2026-12-22 16:47:25.468] [ack] ACK received id=d31e894d-2b5e-4260-b1d2-ceac6788129d result=OK matched=true
+[2026-12-22 16:47:25.470] [send] Sender received success ACK for 1 file(s), bytes=2946846
+[2026-12-22 16:48:25.495] [session] Persistent socket session started
+[2026-12-22 16:49:21.448] [receive] Batch header received id=ae2d8356-9294-4000-a72f-84770b898b99 files=8
+[2026-12-22 16:49:21.451] [send] Batch started id=3bb3807c-bc63-4346-aa79-94f30c57ec02 files=1 bytes=2442927
+[2026-12-22 16:49:21.477] [reader-failed] Session reader failed; socket will close
+java.net.SocketException: Connection reset
+  at java.net.SocketInputStream.read(SocketInputStream.java:191)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.fill(BufferedInputStream.java:239)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:279)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.readFully(DataInputStream.java:203)
+  at java.io.DataInputStream.readUnsignedShort(DataInputStream.java:346)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:591)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:566)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:166)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:49:21.479] [socket-close] Closing session socket
+java.net.SocketException: Connection reset
+  at java.net.SocketInputStream.read(SocketInputStream.java:191)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.fill(BufferedInputStream.java:239)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:279)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.readFully(DataInputStream.java:203)
+  at java.io.DataInputStream.readUnsignedShort(DataInputStream.java:346)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:591)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:566)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:166)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:49:21.484] [send] Batch send/ACK failed id=3bb3807c-bc63-4346-aa79-94f30c57ec02
+java.net.SocketException: Socket closed
+  at java.net.SocketOutputStream.socketWrite(SocketOutputStream.java:119)
+  at java.net.SocketOutputStream.write(SocketOutputStream.java:156)
+  at java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:81)
+  at java.io.BufferedOutputStream.write(BufferedOutputStream.java:127)
+  at java.io.DataOutputStream.write(DataOutputStream.java:107)
+  at com.eshare.app.MainActivity$createSessionListener$1.onIncomingFileFrom$lambda$5(MainActivity.kt:5328)
+  at com.eshare.app.MainActivity$createSessionListener$1.$r8$lambda$4d_7TTzKUbzPdEKVUGMRR8zcobw(MainActivity.kt:0)
+  at com.eshare.app.MainActivity$createSessionListener$1$$ExternalSyntheticLambda4.invoke(R8$$SyntheticClass:0)
+  at com.eshare.app.SharingSession.sendBatch(SharingSession.kt:145)
+  at com.eshare.app.SharingSession.sendBatch$default(SharingSession.kt:122)
+  at com.eshare.app.MainActivity$createSessionListener$1.onIncomingFileFrom(MainActivity.kt:5321)
+  at com.eshare.app.SharingSession.receiveBatch(SharingSession.kt:254)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:200)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:49:42.212] [ack] ACK sent id=ae2d8356-9294-4000-a72f-84770b898b99 files=8 bytes=117016259 success=false
+[2026-12-22 16:49:42.213] [relay-failed] Targeted relay failed: Penerima terputus atau gagal menerima. File tidak dialihkan ke perangkat lain.
+[2026-12-22 16:49:57.313] [send] Batch started id=21365f85-3aad-4f55-8d96-107a80d92775 files=4 bytes=28951585
+[2026-12-22 16:50:03.383] [send] Payload flushed id=21365f85-3aad-4f55-8d96-107a80d92775 files=4; waiting for ACK
+[2026-12-22 16:50:04.046] [ack] ACK received id=21365f85-3aad-4f55-8d96-107a80d92775 result=OK matched=true
+[2026-12-22 16:50:04.050] [send] Sender received success ACK for 4 file(s), bytes=28951585
+[2026-12-22 16:50:15.230] [receive] Batch header received id=b6685854-c64f-4c1d-8493-52db08420dbb files=2
+[2026-12-22 16:50:15.233] [receive] Incoming file started size=304882 mime=image/png
+[2026-12-22 16:50:15.362] [receive] File persisted successfully size=304882 mime=image/png
+[2026-12-22 16:50:15.364] [receive] Incoming file started size=53516 mime=image/png
+[2026-12-22 16:50:15.404] [receive] File persisted successfully size=53516 mime=image/png
+[2026-12-22 16:50:15.406] [ack] ACK sent id=b6685854-c64f-4c1d-8493-52db08420dbb files=2 bytes=358398 success=true
+[2026-12-22 16:50:15.407] [receive] Batch persisted count=2 bytes=358398
+[2026-12-22 16:50:45.943] [receive] Batch header received id=b8246608-2a57-423d-a7a4-617b2d5e23b5 files=1
+[2026-12-22 16:50:45.945] [receive] Incoming file started size=20756595 mime=application/vnd.android.package-archive
+[2026-12-22 16:50:49.700] [receive] File persisted successfully size=20756595 mime=application/vnd.android.package-archive
+[2026-12-22 16:50:49.701] [ack] ACK sent id=b8246608-2a57-423d-a7a4-617b2d5e23b5 files=1 bytes=20756595 success=true
+[2026-12-22 16:50:49.702] [receive] Batch persisted count=1 bytes=20756595
+[2026-12-22 16:51:05.447] [receive] Batch header received id=10e26ffa-d01f-48bc-9e81-23324c940ad4 files=10
+[2026-12-22 16:51:05.448] [receive] Incoming file started size=1362874 mime=image/jpeg
+[2026-12-22 16:51:05.760] [receive] File persisted successfully size=1362874 mime=image/jpeg
+[2026-12-22 16:51:05.762] [receive] Incoming file started size=400431 mime=image/jpeg
+[2026-12-22 16:51:05.804] [receive] File persisted successfully size=400431 mime=image/jpeg
+[2026-12-22 16:51:05.806] [receive] Incoming file started size=1870104 mime=image/jpeg
+[2026-12-22 16:51:06.069] [receive] File persisted successfully size=1870104 mime=image/jpeg
+[2026-12-22 16:51:06.070] [receive] Incoming file started size=654853 mime=image/jpeg
+[2026-12-22 16:51:06.170] [receive] File persisted successfully size=654853 mime=image/jpeg
+[2026-12-22 16:51:06.171] [receive] Incoming file started size=2188859 mime=image/jpeg
+[2026-12-22 16:51:06.478] [receive] File persisted successfully size=2188859 mime=image/jpeg
+[2026-12-22 16:51:06.478] [receive] Incoming file started size=800256 mime=image/jpeg
+[2026-12-22 16:51:06.587] [receive] File persisted successfully size=800256 mime=image/jpeg
+[2026-12-22 16:51:06.588] [receive] Incoming file started size=2061602 mime=image/jpeg
+[2026-12-22 16:51:06.945] [receive] File persisted successfully size=2061602 mime=image/jpeg
+[2026-12-22 16:51:06.946] [receive] Incoming file started size=754179 mime=image/jpeg
+[2026-12-22 16:51:07.295] [receive] File persisted successfully size=754179 mime=image/jpeg
+[2026-12-22 16:51:07.296] [receive] Incoming file started size=1799349 mime=image/jpeg
+[2026-12-22 16:51:07.555] [receive] File persisted successfully size=1799349 mime=image/jpeg
+[2026-12-22 16:51:07.557] [receive] Incoming file started size=623021 mime=image/jpeg
+[2026-12-22 16:51:07.634] [receive] File persisted successfully size=623021 mime=image/jpeg
+[2026-12-22 16:51:07.635] [ack] ACK sent id=10e26ffa-d01f-48bc-9e81-23324c940ad4 files=10 bytes=12515528 success=true
+[2026-12-22 16:51:07.636] [receive] Batch persisted count=10 bytes=12515528
+[2026-12-22 16:51:45.753] [send] Batch started id=d5652c80-dff2-4b0f-ac82-6a08613bd0d4 files=1 bytes=138544462
+[2026-12-22 16:52:06.562] [socket-close] Closing session socket
+java.io.IOException: Anda keluar dari Sharing Area.
+  at com.eshare.app.SharingSession.disconnect(SharingSession.kt:286)
+  at com.eshare.app.MainActivity.cancelActiveSend(MainActivity.kt:5861)
+  at com.eshare.app.MainActivity.showSharingAreaPage$lambda$0$32(MainActivity.kt:1843)
+  at com.eshare.app.MainActivity.$r8$lambda$4eN8K7NBbcQUVCyNhIrkf8zQgTo(MainActivity.kt:0)
+  at com.eshare.app.MainActivity$$ExternalSyntheticLambda47.invoke(R8$$SyntheticClass:0)
+  at com.eshare.app.EShareUiKitKt.eshareActionButton$lambda$0$1(EShareUiKit.kt:58)
+  at com.eshare.app.EShareUiKitKt.$r8$lambda$-FL_6xEZYTm6rhqHOQc5kjefCb8(EShareUiKit.kt:0)
+  at com.eshare.app.EShareUiKitKt$$ExternalSyntheticLambda0.onClick(R8$$SyntheticClass:0)
+  at android.view.View.performClick(View.java:8090)
+  at android.view.View.performClickInternal(View.java:8062)
+  at android.view.View.-$$Nest$mperformClickInternal(View.java:0)
+  at android.view.View$PerformClick.run(View.java:31742)
+  at android.os.Handler.handleCallback(Handler.java:995)
+  at android.os.Handler.dispatchMessage(Handler.java:103)
+  at android.os.Looper.loopOnce(Looper.java:248)
+  at android.os.Looper.loop(Looper.java:338)
+  at android.app.ActivityThread.main(ActivityThread.java:9318)
+  at java.lang.reflect.Method.invoke(Native Method)
+[2026-12-22 16:52:06.564] [send] Batch send/ACK failed id=d5652c80-dff2-4b0f-ac82-6a08613bd0d4
+java.net.SocketException: Socket closed
+  at java.net.SocketOutputStream.socketWrite(SocketOutputStream.java:119)
+  at java.net.SocketOutputStream.write(SocketOutputStream.java:156)
+  at java.io.BufferedOutputStream.write(BufferedOutputStream.java:123)
+  at java.io.DataOutputStream.write(DataOutputStream.java:107)
+  at com.eshare.app.MainActivity.doSendOnSession$lambda$0$5$0(MainActivity.kt:5972)
+  at com.eshare.app.MainActivity.$r8$lambda$nnKxdjTC5_WquSdkEwGQ3ICyJ84(MainActivity.kt:0)
+  at com.eshare.app.MainActivity$$ExternalSyntheticLambda99.invoke(R8$$SyntheticClass:0)
+  at com.eshare.app.SharingSession.sendBatch(SharingSession.kt:145)
+  at com.eshare.app.MainActivity.doSendOnSession$lambda$0(MainActivity.kt:5997)
+  at com.eshare.app.MainActivity.$r8$lambda$oQEUR0yD4zbWOF6tTZtLd4dXoWE(MainActivity.kt:0)
+  at com.eshare.app.MainActivity$$ExternalSyntheticLambda81.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:52:06.567] [send-failed] Sender batch failed; sessionConnected=false fileCount=1
+java.net.SocketException: Socket closed
+  at java.net.SocketOutputStream.socketWrite(SocketOutputStream.java:119)
+  at java.net.SocketOutputStream.write(SocketOutputStream.java:156)
+  at java.io.BufferedOutputStream.write(BufferedOutputStream.java:123)
+  at java.io.DataOutputStream.write(DataOutputStream.java:107)
+  at com.eshare.app.MainActivity.doSendOnSession$lambda$0$5$0(MainActivity.kt:5972)
+  at com.eshare.app.MainActivity.$r8$lambda$nnKxdjTC5_WquSdkEwGQ3ICyJ84(MainActivity.kt:0)
+  at com.eshare.app.MainActivity$$ExternalSyntheticLambda99.invoke(R8$$SyntheticClass:0)
+  at com.eshare.app.SharingSession.sendBatch(SharingSession.kt:145)
+  at com.eshare.app.MainActivity.doSendOnSession$lambda$0(MainActivity.kt:5997)
+  at com.eshare.app.MainActivity.$r8$lambda$oQEUR0yD4zbWOF6tTZtLd4dXoWE(MainActivity.kt:0)
+  at com.eshare.app.MainActivity$$ExternalSyntheticLambda81.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:52:06.621] [disconnect] Sharing session disconnected
+java.io.IOException: Anda keluar dari Sharing Area.
+  at com.eshare.app.SharingSession.disconnect(SharingSession.kt:286)
+  at com.eshare.app.MainActivity.cancelActiveSend(MainActivity.kt:5861)
+  at com.eshare.app.MainActivity.showSharingAreaPage$lambda$0$32(MainActivity.kt:1843)
+  at com.eshare.app.MainActivity.$r8$lambda$4eN8K7NBbcQUVCyNhIrkf8zQgTo(MainActivity.kt:0)
+  at com.eshare.app.MainActivity$$ExternalSyntheticLambda47.invoke(R8$$SyntheticClass:0)
+  at com.eshare.app.EShareUiKitKt.eshareActionButton$lambda$0$1(EShareUiKit.kt:58)
+  at com.eshare.app.EShareUiKitKt.$r8$lambda$-FL_6xEZYTm6rhqHOQc5kjefCb8(EShareUiKit.kt:0)
+  at com.eshare.app.EShareUiKitKt$$ExternalSyntheticLambda0.onClick(R8$$SyntheticClass:0)
+  at android.view.View.performClick(View.java:8090)
+  at android.view.View.performClickInternal(View.java:8062)
+  at android.view.View.-$$Nest$mperformClickInternal(View.java:0)
+  at android.view.View$PerformClick.run(View.java:31742)
+  at android.os.Handler.handleCallback(Handler.java:995)
+  at android.os.Handler.dispatchMessage(Handler.java:103)
+  at android.os.Looper.loopOnce(Looper.java:248)
+  at android.os.Looper.loop(Looper.java:338)
+  at android.app.ActivityThread.main(ActivityThread.java:9318)
+  at java.lang.reflect.Method.invoke(Native Method)
+[2026-12-22 16:52:40.798] [session] Persistent socket session started
+[2026-12-22 16:52:55.699] [receive] Batch header received id=e634315f-f0fb-4b99-ad52-dc1ca369beca files=1
+[2026-12-22 16:52:55.700] [receive] Incoming file started size=13822646 mime=image/jpeg
+[2026-12-22 16:53:12.088] [session] Persistent socket session started
+[2026-12-22 16:53:12.134] [reader-failed] Session reader failed; socket will close
+java.net.SocketException: Connection reset
+  at java.net.SocketInputStream.read(SocketInputStream.java:191)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:277)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.read(DataInputStream.java:152)
+  at com.eshare.app.MainActivity.receiveOneFile(MainActivity.kt:5474)
+  at com.eshare.app.MainActivity.access$receiveOneFile(MainActivity.kt:99)
+  at com.eshare.app.MainActivity$createSessionListener$1.receiveIncomingFileLocally(MainActivity.kt:5369)
+  at com.eshare.app.MainActivity$createSessionListener$1.onIncomingFileFrom(MainActivity.kt:5345)
+  at com.eshare.app.SharingSession.receiveBatch(SharingSession.kt:254)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:200)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:53:12.137] [socket-close] Closing session socket
+java.net.SocketException: Connection reset
+  at java.net.SocketInputStream.read(SocketInputStream.java:191)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:277)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.read(DataInputStream.java:152)
+  at com.eshare.app.MainActivity.receiveOneFile(MainActivity.kt:5474)
+  at com.eshare.app.MainActivity.access$receiveOneFile(MainActivity.kt:99)
+  at com.eshare.app.MainActivity$createSessionListener$1.receiveIncomingFileLocally(MainActivity.kt:5369)
+  at com.eshare.app.MainActivity$createSessionListener$1.onIncomingFileFrom(MainActivity.kt:5345)
+  at com.eshare.app.SharingSession.receiveBatch(SharingSession.kt:254)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:200)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:54:18.767] [session] Persistent socket session started
+[2026-12-22 16:54:18.776] [reader-failed] Session reader failed; socket will close
+java.net.SocketException: Connection reset
+  at java.net.SocketInputStream.read(SocketInputStream.java:191)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.fill(BufferedInputStream.java:239)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:279)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.readFully(DataInputStream.java:203)
+  at java.io.DataInputStream.readUnsignedShort(DataInputStream.java:346)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:591)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:566)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:166)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:54:18.777] [socket-close] Closing session socket
+java.net.SocketException: Connection reset
+  at java.net.SocketInputStream.read(SocketInputStream.java:191)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.fill(BufferedInputStream.java:239)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:279)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.readFully(DataInputStream.java:203)
+  at java.io.DataInputStream.readUnsignedShort(DataInputStream.java:346)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:591)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:566)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:166)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:54:37.824] [reader-failed] Session reader failed; socket will close
+java.net.SocketException: Software caused connection abort
+  at java.net.SocketInputStream.socketRead0(Native Method)
+  at java.net.SocketInputStream.socketRead(SocketInputStream.java:118)
+  at java.net.SocketInputStream.read(SocketInputStream.java:173)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.fill(BufferedInputStream.java:239)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:279)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.readFully(DataInputStream.java:203)
+  at java.io.DataInputStream.readUnsignedShort(DataInputStream.java:346)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:591)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:566)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:166)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:54:37.826] [socket-close] Closing session socket
+java.net.SocketException: Software caused connection abort
+  at java.net.SocketInputStream.socketRead0(Native Method)
+  at java.net.SocketInputStream.socketRead(SocketInputStream.java:118)
+  at java.net.SocketInputStream.read(SocketInputStream.java:173)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.fill(BufferedInputStream.java:239)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:279)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.readFully(DataInputStream.java:203)
+  at java.io.DataInputStream.readUnsignedShort(DataInputStream.java:346)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:591)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:566)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:166)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:54:37.830] [disconnect] Sharing session disconnected
+java.net.SocketException: Software caused connection abort
+  at java.net.SocketInputStream.socketRead0(Native Method)
+  at java.net.SocketInputStream.socketRead(SocketInputStream.java:118)
+  at java.net.SocketInputStream.read(SocketInputStream.java:173)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.fill(BufferedInputStream.java:239)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:279)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.readFully(DataInputStream.java:203)
+  at java.io.DataInputStream.readUnsignedShort(DataInputStream.java:346)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:591)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:566)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:166)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:55:04.328] [navigation] Returned to active Sharing Area from dashboard
+[2026-12-22 16:55:20.617] [session] Persistent socket session started
+[2026-12-22 16:55:29.150] [socket-close] Closing session socket
+java.io.IOException: Anda keluar dari Sharing Area.
+  at com.eshare.app.SharingSession.disconnect(SharingSession.kt:286)
+  at com.eshare.app.MainActivity.stopReceive(MainActivity.kt:5507)
+  at com.eshare.app.MainActivity.onDestroy(MainActivity.kt:409)
+  at android.app.Activity.performDestroy(Activity.java:9498)
+  at android.app.Instrumentation.callActivityOnDestroy(Instrumentation.java:1556)
+  at android.app.ActivityThread.performDestroyActivity(ActivityThread.java:6434)
+  at android.app.ActivityThread.handleDestroyActivity(ActivityThread.java:6479)
+  at android.app.servertransaction.DestroyActivityItem.execute(DestroyActivityItem.java:52)
+  at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:63)
+  at android.app.servertransaction.TransactionExecutor.executeLifecycleItem(TransactionExecutor.java:169)
+  at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:101)
+  at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:80)
+  at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2910)
+  at android.os.Handler.dispatchMessage(Handler.java:110)
+  at android.os.Looper.loopOnce(Looper.java:248)
+  at android.os.Looper.loop(Looper.java:338)
+  at android.app.ActivityThread.main(ActivityThread.java:9318)
+  at java.lang.reflect.Method.invoke(Native Method)
+[2026-12-22 16:55:29.154] [disconnect] Sharing session disconnected
+java.io.IOException: Anda keluar dari Sharing Area.
+  at com.eshare.app.SharingSession.disconnect(SharingSession.kt:286)
+  at com.eshare.app.MainActivity.stopReceive(MainActivity.kt:5507)
+  at com.eshare.app.MainActivity.onDestroy(MainActivity.kt:409)
+  at android.app.Activity.performDestroy(Activity.java:9498)
+  at android.app.Instrumentation.callActivityOnDestroy(Instrumentation.java:1556)
+  at android.app.ActivityThread.performDestroyActivity(ActivityThread.java:6434)
+  at android.app.ActivityThread.handleDestroyActivity(ActivityThread.java:6479)
+  at android.app.servertransaction.DestroyActivityItem.execute(DestroyActivityItem.java:52)
+  at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:63)
+  at android.app.servertransaction.TransactionExecutor.executeLifecycleItem(TransactionExecutor.java:169)
+  at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:101)
+  at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:80)
+  at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2910)
+  at android.os.Handler.dispatchMessage(Handler.java:110)
+  at android.os.Looper.loopOnce(Looper.java:248)
+  at android.os.Looper.loop(Looper.java:338)
+  at android.app.ActivityThread.main(ActivityThread.java:9318)
+  at java.lang.reflect.Method.invoke(Native Method)
+[2026-12-22 16:55:30.540] [app] Diagnostic journal initialized
+[2026-12-22 16:55:40.887] [session] Persistent socket session started
+[2026-12-22 16:56:14.496] [navigation] Returned to active Sharing Area from dashboard
+[2026-12-22 16:56:45.586] [send] Batch started id=74779ed1-bb64-493f-9d49-509ff1e35fe8 files=1 bytes=19455674
+[2026-12-22 16:56:48.528] [send] Payload flushed id=74779ed1-bb64-493f-9d49-509ff1e35fe8 files=1; waiting for ACK
+[2026-12-22 16:56:49.296] [ack] ACK received id=74779ed1-bb64-493f-9d49-509ff1e35fe8 result=OK matched=true
+[2026-12-22 16:56:49.300] [send] Sender received success ACK for 1 file(s), bytes=19455674
+[2026-12-22 16:57:06.011] [receive] Batch header received id=1aaaf2c4-e747-4777-aa8b-6c423829d1f1 files=4
+[2026-12-22 16:57:06.014] [receive] Incoming file started size=13422266 mime=image/jpeg
+[2026-12-22 16:57:08.359] [receive] File persisted successfully size=13422266 mime=image/jpeg
+[2026-12-22 16:57:08.360] [receive] Incoming file started size=13822646 mime=image/jpeg
+[2026-12-22 16:57:12.271] [receive] File persisted successfully size=13822646 mime=image/jpeg
+[2026-12-22 16:57:12.272] [receive] Incoming file started size=13123306 mime=image/jpeg
+[2026-12-22 16:57:14.382] [receive] File persisted successfully size=13123306 mime=image/jpeg
+[2026-12-22 16:57:14.384] [receive] Incoming file started size=12957248 mime=image/jpeg
+[2026-12-22 16:57:16.466] [receive] File persisted successfully size=12957248 mime=image/jpeg
+[2026-12-22 16:57:16.467] [ack] ACK sent id=1aaaf2c4-e747-4777-aa8b-6c423829d1f1 files=4 bytes=53325466 success=true
+[2026-12-22 16:57:16.469] [receive] Batch persisted count=4 bytes=53325466
+[2026-12-22 16:57:31.425] [send] Batch started id=e650b0be-8a9f-4f66-b7c5-ee42a173abc3 files=1 bytes=138544462
+[2026-12-22 16:57:54.598] [send] Payload flushed id=e650b0be-8a9f-4f66-b7c5-ee42a173abc3 files=1; waiting for ACK
+[2026-12-22 16:57:55.030] [ack] ACK received id=e650b0be-8a9f-4f66-b7c5-ee42a173abc3 result=OK matched=true
+[2026-12-22 16:57:55.034] [send] Sender received success ACK for 1 file(s), bytes=138544462
+[2026-12-22 16:58:32.688] [send] Batch started id=25020300-b94f-4552-8147-471f4e4d775e files=1 bytes=138544462
+[2026-12-22 16:58:36.160] [socket-close] Closing session socket
+java.io.IOException: Anda keluar dari Sharing Area.
+  at com.eshare.app.SharingSession.disconnect(SharingSession.kt:286)
+  at com.eshare.app.MainActivity.cancelActiveSend(MainActivity.kt:5861)
+  at com.eshare.app.MainActivity.showSharingAreaPage$lambda$0$32(MainActivity.kt:1843)
+  at com.eshare.app.MainActivity.$r8$lambda$4eN8K7NBbcQUVCyNhIrkf8zQgTo(MainActivity.kt:0)
+  at com.eshare.app.MainActivity$$ExternalSyntheticLambda47.invoke(R8$$SyntheticClass:0)
+  at com.eshare.app.EShareUiKitKt.eshareActionButton$lambda$0$1(EShareUiKit.kt:58)
+  at com.eshare.app.EShareUiKitKt.$r8$lambda$-FL_6xEZYTm6rhqHOQc5kjefCb8(EShareUiKit.kt:0)
+  at com.eshare.app.EShareUiKitKt$$ExternalSyntheticLambda0.onClick(R8$$SyntheticClass:0)
+  at android.view.View.performClick(View.java:8090)
+  at android.view.View.performClickInternal(View.java:8062)
+  at android.view.View.-$$Nest$mperformClickInternal(View.java:0)
+  at android.view.View$PerformClick.run(View.java:31742)
+  at android.os.Handler.handleCallback(Handler.java:995)
+  at android.os.Handler.dispatchMessage(Handler.java:103)
+  at android.os.Looper.loopOnce(Looper.java:248)
+  at android.os.Looper.loop(Looper.java:338)
+  at android.app.ActivityThread.main(ActivityThread.java:9318)
+  at java.lang.reflect.Method.invoke(Native Method)
+[2026-12-22 16:58:36.163] [disconnect] Sharing session disconnected
+java.io.IOException: Anda keluar dari Sharing Area.
+  at com.eshare.app.SharingSession.disconnect(SharingSession.kt:286)
+  at com.eshare.app.MainActivity.cancelActiveSend(MainActivity.kt:5861)
+  at com.eshare.app.MainActivity.showSharingAreaPage$lambda$0$32(MainActivity.kt:1843)
+  at com.eshare.app.MainActivity.$r8$lambda$4eN8K7NBbcQUVCyNhIrkf8zQgTo(MainActivity.kt:0)
+  at com.eshare.app.MainActivity$$ExternalSyntheticLambda47.invoke(R8$$SyntheticClass:0)
+  at com.eshare.app.EShareUiKitKt.eshareActionButton$lambda$0$1(EShareUiKit.kt:58)
+  at com.eshare.app.EShareUiKitKt.$r8$lambda$-FL_6xEZYTm6rhqHOQc5kjefCb8(EShareUiKit.kt:0)
+  at com.eshare.app.EShareUiKitKt$$ExternalSyntheticLambda0.onClick(R8$$SyntheticClass:0)
+  at android.view.View.performClick(View.java:8090)
+  at android.view.View.performClickInternal(View.java:8062)
+  at android.view.View.-$$Nest$mperformClickInternal(View.java:0)
+  at android.view.View$PerformClick.run(View.java:31742)
+  at android.os.Handler.handleCallback(Handler.java:995)
+  at android.os.Handler.dispatchMessage(Handler.java:103)
+  at android.os.Looper.loopOnce(Looper.java:248)
+  at android.os.Looper.loop(Looper.java:338)
+  at android.app.ActivityThread.main(ActivityThread.java:9318)
+  at java.lang.reflect.Method.invoke(Native Method)
+[2026-12-22 16:58:36.165] [send] Batch send/ACK failed id=25020300-b94f-4552-8147-471f4e4d775e
+java.net.SocketException: Socket closed
+  at java.net.SocketOutputStream.socketWrite(SocketOutputStream.java:119)
+  at java.net.SocketOutputStream.write(SocketOutputStream.java:156)
+  at java.io.BufferedOutputStream.write(BufferedOutputStream.java:123)
+  at java.io.DataOutputStream.write(DataOutputStream.java:107)
+  at com.eshare.app.MainActivity.doSendOnSession$lambda$0$5$0(MainActivity.kt:5972)
+  at com.eshare.app.MainActivity.$r8$lambda$nnKxdjTC5_WquSdkEwGQ3ICyJ84(MainActivity.kt:0)
+  at com.eshare.app.MainActivity$$ExternalSyntheticLambda99.invoke(R8$$SyntheticClass:0)
+  at com.eshare.app.SharingSession.sendBatch(SharingSession.kt:145)
+  at com.eshare.app.MainActivity.doSendOnSession$lambda$0(MainActivity.kt:5997)
+  at com.eshare.app.MainActivity.$r8$lambda$oQEUR0yD4zbWOF6tTZtLd4dXoWE(MainActivity.kt:0)
+  at com.eshare.app.MainActivity$$ExternalSyntheticLambda81.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:58:36.167] [send-failed] Sender batch failed; sessionConnected=false fileCount=1
+java.net.SocketException: Socket closed
+  at java.net.SocketOutputStream.socketWrite(SocketOutputStream.java:119)
+  at java.net.SocketOutputStream.write(SocketOutputStream.java:156)
+  at java.io.BufferedOutputStream.write(BufferedOutputStream.java:123)
+  at java.io.DataOutputStream.write(DataOutputStream.java:107)
+  at com.eshare.app.MainActivity.doSendOnSession$lambda$0$5$0(MainActivity.kt:5972)
+  at com.eshare.app.MainActivity.$r8$lambda$nnKxdjTC5_WquSdkEwGQ3ICyJ84(MainActivity.kt:0)
+  at com.eshare.app.MainActivity$$ExternalSyntheticLambda99.invoke(R8$$SyntheticClass:0)
+  at com.eshare.app.SharingSession.sendBatch(SharingSession.kt:145)
+  at com.eshare.app.MainActivity.doSendOnSession$lambda$0(MainActivity.kt:5997)
+  at com.eshare.app.MainActivity.$r8$lambda$oQEUR0yD4zbWOF6tTZtLd4dXoWE(MainActivity.kt:0)
+  at com.eshare.app.MainActivity$$ExternalSyntheticLambda81.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:58:46.036] [session] Persistent socket session started
+[2026-12-22 16:59:07.354] [receive] Batch header received id=54a6368a-4560-4032-a587-35d63405593f files=1
+[2026-12-22 16:59:07.355] [receive] Incoming file started size=138544462 mime=application/vnd.android.package-archive
+[2026-12-22 16:59:30.025] [receive] File persisted successfully size=138544462 mime=application/vnd.android.package-archive
+[2026-12-22 16:59:30.027] [ack] ACK sent id=54a6368a-4560-4032-a587-35d63405593f files=1 bytes=138544462 success=true
+[2026-12-22 16:59:30.028] [receive] Batch persisted count=1 bytes=138544462
+[2026-12-22 16:59:51.181] [receive] Batch header received id=93af623b-c8b4-4166-8fb7-debe57929244 files=1
+[2026-12-22 16:59:51.182] [receive] Incoming file started size=138544462 mime=application/vnd.android.package-archive
+[2026-12-22 16:59:59.161] [socket-eof] Peer closed persistent transfer socket
+java.io.EOFException: Koneksi putus di tengah file LMC8.4_R18F1_Scan3D (2).apk
+  at com.eshare.app.MainActivity.receiveOneFile(MainActivity.kt:5475)
+  at com.eshare.app.MainActivity.access$receiveOneFile(MainActivity.kt:99)
+  at com.eshare.app.MainActivity$createSessionListener$1.receiveIncomingFileLocally(MainActivity.kt:5369)
+  at com.eshare.app.MainActivity$createSessionListener$1.onIncomingFileFrom(MainActivity.kt:5345)
+  at com.eshare.app.SharingSession.receiveBatch(SharingSession.kt:254)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:200)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:59:59.162] [socket-close] Closing session socket
+java.io.EOFException: Koneksi putus di tengah file LMC8.4_R18F1_Scan3D (2).apk
+  at com.eshare.app.MainActivity.receiveOneFile(MainActivity.kt:5475)
+  at com.eshare.app.MainActivity.access$receiveOneFile(MainActivity.kt:99)
+  at com.eshare.app.MainActivity$createSessionListener$1.receiveIncomingFileLocally(MainActivity.kt:5369)
+  at com.eshare.app.MainActivity$createSessionListener$1.onIncomingFileFrom(MainActivity.kt:5345)
+  at com.eshare.app.SharingSession.receiveBatch(SharingSession.kt:254)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:200)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 16:59:59.165] [disconnect] Sharing session disconnected
+java.io.EOFException: Koneksi putus di tengah file LMC8.4_R18F1_Scan3D (2).apk
+  at com.eshare.app.MainActivity.receiveOneFile(MainActivity.kt:5475)
+  at com.eshare.app.MainActivity.access$receiveOneFile(MainActivity.kt:99)
+  at com.eshare.app.MainActivity$createSessionListener$1.receiveIncomingFileLocally(MainActivity.kt:5369)
+  at com.eshare.app.MainActivity$createSessionListener$1.onIncomingFileFrom(MainActivity.kt:5345)
+  at com.eshare.app.SharingSession.receiveBatch(SharingSession.kt:254)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:200)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 17:02:11.840] [session] Persistent socket session started
+[2026-12-22 17:02:22.836] [receive] Batch header received id=6a541e7f-4fba-4342-bd9a-73d076fc4121 files=1
+[2026-12-22 17:02:22.837] [receive] Incoming file started size=30724 mime=text/plain
+[2026-12-22 17:02:22.915] [receive] File persisted successfully size=30724 mime=text/plain
+[2026-12-22 17:02:22.918] [ack] ACK sent id=6a541e7f-4fba-4342-bd9a-73d076fc4121 files=1 bytes=30724 success=true
+[2026-12-22 17:02:22.920] [receive] Batch persisted count=1 bytes=30724
+[2026-12-22 17:02:44.962] [reader-failed] Session reader failed; socket will close
+java.net.SocketException: Software caused connection abort
+  at java.net.SocketInputStream.socketRead0(Native Method)
+  at java.net.SocketInputStream.socketRead(SocketInputStream.java:118)
+  at java.net.SocketInputStream.read(SocketInputStream.java:173)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.fill(BufferedInputStream.java:239)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:279)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.readFully(DataInputStream.java:203)
+  at java.io.DataInputStream.readUnsignedShort(DataInputStream.java:346)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:591)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:566)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:166)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 17:02:44.966] [socket-close] Closing session socket
+java.net.SocketException: Software caused connection abort
+  at java.net.SocketInputStream.socketRead0(Native Method)
+  at java.net.SocketInputStream.socketRead(SocketInputStream.java:118)
+  at java.net.SocketInputStream.read(SocketInputStream.java:173)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.fill(BufferedInputStream.java:239)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:279)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.readFully(DataInputStream.java:203)
+  at java.io.DataInputStream.readUnsignedShort(DataInputStream.java:346)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:591)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:566)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:166)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
+[2026-12-22 17:02:44.971] [disconnect] Sharing session disconnected
+java.net.SocketException: Software caused connection abort
+  at java.net.SocketInputStream.socketRead0(Native Method)
+  at java.net.SocketInputStream.socketRead(SocketInputStream.java:118)
+  at java.net.SocketInputStream.read(SocketInputStream.java:173)
+  at java.net.SocketInputStream.read(SocketInputStream.java:143)
+  at java.io.BufferedInputStream.fill(BufferedInputStream.java:239)
+  at java.io.BufferedInputStream.read1(BufferedInputStream.java:279)
+  at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+  at java.io.DataInputStream.readFully(DataInputStream.java:203)
+  at java.io.DataInputStream.readUnsignedShort(DataInputStream.java:346)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:591)
+  at java.io.DataInputStream.readUTF(DataInputStream.java:566)
+  at com.eshare.app.SharingSession.readLoop(SharingSession.kt:166)
+  at com.eshare.app.SharingSession.start$lambda$1(SharingSession.kt:104)
+  at com.eshare.app.SharingSession.$r8$lambda$KCAmtMyymwDcor78H2KbERoTCfA(SharingSession.kt:0)
+  at com.eshare.app.SharingSession$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1572)
